@@ -31,6 +31,13 @@ Halı saha ve takım sporları için **tek dosya (HTML)** halinde çalışan, ku
 - **Halı Saha Diziliş Afişleri:** `Instagram Story (9:16)`, `Gönderi / WhatsApp (4:5)` ve `Sadece Saha (PNG)`.
 - **Tek Tıkla Paylaşım:** Mobil tarayıcılarda `Web Share API` ile doğrudan Instagram Story / WhatsApp paylaşımı, masaüstünde PNG indirme + hazır sosyal medya açıklaması kopyalama.
 
+### 🏆 Lig & Turnuva Merkezi
+- **Lig & Eleme Turnuvası:** `2–8` takım arası **Tek Devreli Lig**, **Çift Devreli Lig** veya **Eleme Turnuvası (Çeyrek Final → Yarı Final → Final)** oluştur. İstersen mevcut kurduğun takımları tek tıkla aktar.
+- **Tarih, Gün ve Saat Fikstür Planlayıcı:** Başlangıç tarihini, oynanacak günleri (`Pzt–Paz`) ve maç saatlerini (`20:00, 21:00`) seç; tüm fikstür tarih ve saatleriyle otomatik hazırlansın.
+- **Detaylı Maç İstatistikleri (Kalıcı Kayıt):** Her maç için skor, **⚽ Gol**, **🎯 Asist**, **🟨 Sarı Kart**, **🟥 Kırmızı Kart** ve **★ MVP** kayıtlarını gir; tüm veriler tarayıcıya ve yedeklere otomatik kaydedilir.
+- **Otomatik Puan Durumu & Krallık Tabloları:** `O, G, B, M, AG, YG, AV, P` + son 5 maç form grafiği, eleme ağacı & şampiyon kartı, **Gol Krallığı**, **Asist Krallığı**, **MVP** ve **Disiplin** tabloları anında güncellenir.
+- **Lig Sosyal Medya Afişleri:** Fikstür ve Puan Durumu + Gol/Asist Krallığı tablolarını 4 farklı temayla yüksek çözünürlüklü PNG afiş olarak indir veya sosyal medyada paylaş.
+
 ### 🧰 Maç Merkezi
 - **Maç Sonucu & Otomatik ELO Güncelleme:** Maç skorunu ve MVP'yi kaydet; isteğe bağlı olarak kazanan takım oyuncularının puanı `+1`, kaybeden takımınki `−1`, MVP'nin puanı ekstra `+1` otomatik güncellensin.
 - **Saha Ücreti (₺) & Ödeme Takibi:** Toplam ücreti kişi başına böler, **"Kaleciler ücretsiz"** seçeneğini destekler, ödeme yapanları (`✓ / ○`) takip eder ve kişi başı tutarı WhatsApp kadro metnine otomatik ekler.

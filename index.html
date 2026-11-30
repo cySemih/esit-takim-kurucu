@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Eşit Takım Kurucu — Halı Saha Kadro & Diziliş Uygulaması</title>
-  <meta name="description" content="Halı saha ve takım sporları için puan bazlı otomatik eşit takım kurucu, etkileşimli halı saha dizilişi, hatıra maç bileti, sosyal medya afiş stüdyosu ve otomatik yedekleme." />
-  <meta property="og:title" content="Eşit Takım Kurucu — Halı Saha Kadro, Diziliş & Hatıra Bilet" />
-  <meta property="og:description" content="Oyuncuları ekle, puanlarını belirle, en dengeli takımları tek tıkla kur, halı saha dizilişini ve kişiye özel hatıra maç biletini Instagram Story veya WhatsApp için paylaş." />
+  <title>Eşit Takım Kurucu — Halı Saha Kadro, Diziliş, Lig & Turnuva</title>
+  <meta name="description" content="Halı saha ve takım sporları için puan bazlı otomatik eşit takım kurucu, etkileşimli halı saha dizilişi, hatıra maç bileti, lig & turnuva fikstür planlayıcı, gol/asist krallığı ve sosyal medya stüdyosu." />
+  <meta property="og:title" content="Eşit Takım Kurucu — Halı Saha Kadro, Hatıra Bilet & Lig Merkezi" />
+  <meta property="og:description" content="Eşit takımlar kur, halı saha dizilişini ve hatıra biletini paylaş, lig & turnuva fikstürü, puan durumu ve gol/asist krallığını yönet." />
   <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -63,6 +63,14 @@
       margin: 0;
       padding: 0;
       min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 12% -10%, rgba(22, 163, 74, 0.14), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 88% -8%, rgba(14, 165, 233, 0.11), transparent 58%),
+        radial-gradient(ellipse 50% 40% at 50% 108%, rgba(22, 163, 74, 0.08), transparent 60%);
+      background-attachment: fixed;
+    }
+    .surface-card {
+      box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     /* Custom range slider styling using semantic tokens */
     input[type="range"] {
@@ -103,11 +111,11 @@
     <!-- Header -->
     <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div>
-        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
           Eşit Takım Kurucu
         </h1>
         <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
-          Oyuncuları ekle, puanlarını belirle, oynayacakları seç ve en dengeli takımları tek tıkla oluştur.
+          Eşit takımlar kur, halı saha dizilişini ve hatıra biletini paylaş, lig &amp; turnuva fikstürünü yönet.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -132,6 +140,21 @@
         </button>
       </div>
     </header>
+
+    <!-- Top-Level Mode Switcher -->
+    <nav class="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] surface-card w-full sm:w-fit">
+      <button id="navTabBuilder" type="button"
+        class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors cursor-pointer">
+        Takım Kurucu &amp; Halı Saha
+      </button>
+      <button id="navTabLeague" type="button"
+        class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+        Lig &amp; Turnuva Merkezi
+      </button>
+    </nav>
+
+    <!-- VIEW 1: TEAM BUILDER & HALI SAHA -->
+    <div id="viewBuilder" class="space-y-5">
 
     <!-- Mobile View Switcher (< lg) -->
     <div class="flex lg:hidden rounded-lg p-1 bg-[var(--card)] border border-[var(--border)]">
@@ -639,6 +662,249 @@
 
       </section>
     </div>
+    </div><!-- /#viewBuilder -->
+
+    <!-- VIEW 2: LEAGUE & TOURNAMENT CENTER -->
+    <div id="viewLeague" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT: League / Tournament Setup & Schedule Planner -->
+        <section class="lg:col-span-4 space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4 surface-card">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Lig / Turnuva Kurulumu</h2>
+              <button id="btnImportCurrentTeams" type="button"
+                class="text-xs font-medium text-[var(--link)] hover:underline cursor-pointer">
+                Mevcut Takımları Al
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div class="space-y-1">
+                <label for="leagueNameInput" class="block text-xs font-medium text-[var(--muted-foreground)]">Organizasyon Adı</label>
+                <input id="leagueNameInput" type="text" value="Halı Saha Süper Ligi" placeholder="ör. Yaz Kupası 2026"
+                  class="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="space-y-1">
+                  <label for="leagueFormatSelect" class="block text-xs font-medium text-[var(--muted-foreground)]">Format</label>
+                  <select id="leagueFormatSelect"
+                    class="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                    <option value="league-single">Lig (Tek Devreli)</option>
+                    <option value="league-double">Lig (Çift Devreli)</option>
+                    <option value="knockout">Eleme Turnuvası (Kupa)</option>
+                  </select>
+                </div>
+                <div class="space-y-1">
+                  <label for="leagueStartDate" class="block text-xs font-medium text-[var(--muted-foreground)]">Başlangıç Tarihi</label>
+                  <input id="leagueStartDate" type="date"
+                    class="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+                </div>
+              </div>
+
+              <!-- Match Days Multi-Select -->
+              <div class="space-y-1.5">
+                <span class="block text-xs font-medium text-[var(--muted-foreground)]">Maç Günleri</span>
+                <div id="leagueDaysContainer" class="flex flex-wrap gap-1.5">
+                  <label class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none flex items-center gap-1"><input type="checkbox" value="1" class="league-day-cb accent-[var(--primary)]" />Pzt</label>
+                  <label class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none flex items-center gap-1"><input type="checkbox" value="2" class="league-day-cb accent-[var(--primary)]" />Sal</label>
+                  <label class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none flex items-center gap-1"><input type="checkbox" value="3" checked class="league-day-cb accent-[var(--primary)]" />Çar</label>
+                  <label class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none flex items-center gap-1"><input type="checkbox" value="4" class="league-day-cb accent-[var(--primary)]" />Per</label>
+                  <label class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none flex items-center gap-1"><input type="checkbox" value="5" class="league-day-cb accent-[var(--primary)]" />Cum</label>
+                  <label class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none flex items-center gap-1"><input type="checkbox" value="6" checked class="league-day-cb accent-[var(--primary)]" />Cmt</label>
+                  <label class="px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer select-none flex items-center gap-1"><input type="checkbox" value="0" class="league-day-cb accent-[var(--primary)]" />Paz</label>
+                </div>
+              </div>
+
+              <!-- Match Time Slots -->
+              <div class="space-y-1">
+                <label for="leagueTimeSlots" class="block text-xs font-medium text-[var(--muted-foreground)]">Maç Saatleri (virgülle ayır)</label>
+                <input id="leagueTimeSlots" type="text" value="20:00, 21:00" placeholder="ör. 20:00, 21:00, 22:00"
+                  class="w-full px-3 py-2 text-xs font-mono rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              </div>
+
+              <!-- Teams List (2–8 Teams) -->
+              <div class="space-y-2 pt-1 border-t border-[var(--border)]">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-[var(--foreground)]">Katılan Takımlar (<span id="leagueTeamCountLabel">4</span>)</span>
+                  <div class="flex items-center gap-1">
+                    <button id="btnAddLeagueTeam" type="button"
+                      class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+                      + Takım Ekle
+                    </button>
+                  </div>
+                </div>
+                <div id="leagueTeamsEditor" class="space-y-1.5">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+
+              <button id="btnGenerateFixture" type="button"
+                class="w-full py-2.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+                Fikstür &amp; Turnuva Oluştur
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: Fixtures, Standings / Bracket, Player Stats & Social Share -->
+        <section class="lg:col-span-8 space-y-4">
+
+          <!-- League Social Share & Sub-Tabs Bar -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 surface-card">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+                <button type="button" data-lg-tab="fixtures"
+                  class="lg-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+                  Fikstür &amp; Maçlar
+                </button>
+                <button type="button" data-lg-tab="standings"
+                  class="lg-tab-btn px-3 py-1.5 text-xs font-medium rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                  Puan Durumu / Ağaç
+                </button>
+                <button type="button" data-lg-tab="leaders"
+                  class="lg-tab-btn px-3 py-1.5 text-xs font-medium rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                  Gol &amp; Asist Krallığı
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <select id="leaguePosterTheme"
+                  class="px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+                  <option value="night">Tema: Gece</option>
+                  <option value="gold">Tema: Altın</option>
+                  <option value="emerald">Tema: Zümrüt</option>
+                  <option value="light">Tema: Açık</option>
+                </select>
+                <button id="btnShareFixturePng" type="button"
+                  class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+                  Fikstür Afişi (PNG)
+                </button>
+                <button id="btnShareStandingsPng" type="button"
+                  class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+                  Puan / Krallık Paylaş
+                </button>
+                <button id="btnCopyLeagueText" type="button"
+                  class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+                  Metin Kopyala
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Panel 1: Fixtures -->
+          <div id="lgPanelFixtures" class="space-y-3">
+            <div id="fixturesList" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Sub-Panel 2: Standings Table / Tournament Bracket -->
+          <div id="lgPanelStandings" class="hidden space-y-4">
+            <div id="standingsContainer" class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden surface-card">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Sub-Panel 3: Top Scorers, Assists, Cards & MVP Leaderboard -->
+          <div id="lgPanelLeaders" class="hidden space-y-4">
+            <div id="leadersContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </div><!-- /#viewLeague -->
+
+  </div>
+
+  <!-- Fixture Match Details & Stats Modal (Goals, Assists, Cards, MVP) -->
+  <div id="fixtureDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/60">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="fixModalTitle" class="text-base font-semibold text-[var(--foreground)]">Maç Sonucu &amp; İstatistikler</h3>
+          <p id="fixModalMeta" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <button id="btnCloseFixModal" type="button" class="text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer px-2 py-1">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Score Inputs -->
+        <div class="grid grid-cols-12 gap-3 items-center p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="col-span-5 text-center space-y-1.5">
+            <div id="fixHomeName" class="text-sm font-bold text-[var(--foreground)] truncate">Ev Sahibi</div>
+            <input id="fixHomeScore" type="number" min="0" max="99" value="0"
+              class="w-20 mx-auto block px-2 py-1.5 text-xl text-center font-mono font-bold tabular-nums rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+          </div>
+          <div class="col-span-2 text-center text-lg font-bold text-[var(--muted-foreground)]">–</div>
+          <div class="col-span-5 text-center space-y-1.5">
+            <div id="fixAwayName" class="text-sm font-bold text-[var(--foreground)] truncate">Deplasman</div>
+            <input id="fixAwayScore" type="number" min="0" max="99" value="0"
+              class="w-20 mx-auto block px-2 py-1.5 text-xl text-center font-mono font-bold tabular-nums rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+          </div>
+        </div>
+
+        <!-- Add Match Event (Goal + Assist / Yellow / Red) -->
+        <div class="space-y-2.5 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Maç Olayı Ekle (Gol, Asist, Kart)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <select id="evTeamSelect" class="sm:col-span-3 px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+            </select>
+            <select id="evTypeSelect" class="sm:col-span-3 px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+              <option value="goal">⚽ Gol</option>
+              <option value="yellow">🟨 Sarı Kart</option>
+              <option value="red">🟥 Kırmızı Kart</option>
+            </select>
+            <input id="evPlayerInput" type="text" list="allPlayersDatalist" placeholder="Oyuncu adı (Gol/Kart)"
+              class="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+            <input id="evAssistInput" type="text" list="allPlayersDatalist" placeholder="Asist (opsiyonel)"
+              class="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]" />
+          </div>
+          <datalist id="allPlayersDatalist"></datalist>
+          <div class="flex justify-end">
+            <button id="btnAddFixEvent" type="button"
+              class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer">
+              + Olay Ekle
+            </button>
+          </div>
+        </div>
+
+        <!-- Recorded Events List -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Kaydedilen Olaylar</div>
+          <div id="fixEventsList" class="space-y-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- MVP Selection -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center pt-2 border-t border-[var(--border)]">
+          <label for="fixMvpInput" class="sm:col-span-4 text-xs font-semibold text-[var(--foreground)]">★ Maçın Adamı (MVP)</label>
+          <input id="fixMvpInput" type="text" list="allPlayersDatalist" placeholder="MVP oyuncu adı (opsiyonel)"
+            class="sm:col-span-8 px-3 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <button id="btnResetFixResult" type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] text-[var(--error)] hover:bg-[var(--secondary)] cursor-pointer">
+          Skoru Temizle
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelFixModal" type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+            İptal
+          </button>
+          <button id="btnSaveFixModal" type="button"
+            class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            Maçı &amp; İstatistikleri Kaydet
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Bulk Import Modal -->
@@ -850,7 +1116,16 @@
         matchHistory: [],  // { id, date, teamA, teamB, scoreA, scoreB, mvp }
         totalFee: '',
         gkFree: true,
-        paidPlayers: {}    // { [playerId]: true }
+        paidPlayers: {},   // { [playerId]: true }
+        league: {
+          name: 'Halı Saha Süper Ligi',
+          format: 'league-single',
+          startDate: new Date().toISOString().slice(0, 10),
+          days: [3, 6],
+          timeSlots: '20:00, 21:00',
+          teams: ['Kırmızı Şimşekler', 'Mavi Fırtına', 'Altın Kartallar', 'Yeşil Yıldızlar'],
+          fixtures: []
+        }
       };
 
       let pitchMatchup = [0, 1];
@@ -1194,6 +1469,17 @@
         if (parsed.totalFee !== undefined) state.totalFee = String(parsed.totalFee);
         if (typeof parsed.gkFree === 'boolean') state.gkFree = parsed.gkFree;
         if (parsed.paidPlayers && typeof parsed.paidPlayers === 'object') state.paidPlayers = parsed.paidPlayers;
+        if (parsed.league && typeof parsed.league === 'object') {
+          state.league = {
+            name: String(parsed.league.name || 'Halı Saha Süper Ligi'),
+            format: parsed.league.format || 'league-single',
+            startDate: parsed.league.startDate || new Date().toISOString().slice(0, 10),
+            days: Array.isArray(parsed.league.days) && parsed.league.days.length ? parsed.league.days : [3, 6],
+            timeSlots: typeof parsed.league.timeSlots === 'string' ? parsed.league.timeSlots : '20:00, 21:00',
+            teams: Array.isArray(parsed.league.teams) && parsed.league.teams.length >= 2 ? parsed.league.teams : ['A Takımı', 'B Takımı', 'C Takımı', 'D Takımı'],
+            fixtures: Array.isArray(parsed.league.fixtures) ? parsed.league.fixtures : []
+          };
+        }
         return state.players.length > 0;
       }
 
@@ -4040,6 +4326,966 @@
         reader.readAsText(file);
       });
 
+      // ============================================================
+      // TOP-LEVEL MODE SWITCHER & LEAGUE / TOURNAMENT ENGINE
+      // ============================================================
+      const lgEl = {
+        navBuilder: document.getElementById('navTabBuilder'),
+        navLeague: document.getElementById('navTabLeague'),
+        viewBuilder: document.getElementById('viewBuilder'),
+        viewLeague: document.getElementById('viewLeague'),
+        nameInput: document.getElementById('leagueNameInput'),
+        formatSelect: document.getElementById('leagueFormatSelect'),
+        startDate: document.getElementById('leagueStartDate'),
+        timeSlots: document.getElementById('leagueTimeSlots'),
+        teamsEditor: document.getElementById('leagueTeamsEditor'),
+        teamCountLabel: document.getElementById('leagueTeamCountLabel'),
+        btnAddTeam: document.getElementById('btnAddLeagueTeam'),
+        btnImportCurrent: document.getElementById('btnImportCurrentTeams'),
+        btnGenerate: document.getElementById('btnGenerateFixture'),
+        panelFixtures: document.getElementById('lgPanelFixtures'),
+        panelStandings: document.getElementById('lgPanelStandings'),
+        panelLeaders: document.getElementById('lgPanelLeaders'),
+        fixturesList: document.getElementById('fixturesList'),
+        standingsContainer: document.getElementById('standingsContainer'),
+        leadersContainer: document.getElementById('leadersContainer'),
+        posterTheme: document.getElementById('leaguePosterTheme'),
+        btnShareFixturePng: document.getElementById('btnShareFixturePng'),
+        btnShareStandingsPng: document.getElementById('btnShareStandingsPng'),
+        btnCopyLeagueText: document.getElementById('btnCopyLeagueText'),
+        fixModal: document.getElementById('fixtureDetailModal'),
+        fixModalTitle: document.getElementById('fixModalTitle'),
+        fixModalMeta: document.getElementById('fixModalMeta'),
+        btnCloseFix: document.getElementById('btnCloseFixModal'),
+        btnCancelFix: document.getElementById('btnCancelFixModal'),
+        btnSaveFix: document.getElementById('btnSaveFixModal'),
+        btnResetFix: document.getElementById('btnResetFixResult'),
+        fixHomeName: document.getElementById('fixHomeName'),
+        fixAwayName: document.getElementById('fixAwayName'),
+        fixHomeScore: document.getElementById('fixHomeScore'),
+        fixAwayScore: document.getElementById('fixAwayScore'),
+        evTeamSelect: document.getElementById('evTeamSelect'),
+        evTypeSelect: document.getElementById('evTypeSelect'),
+        evPlayerInput: document.getElementById('evPlayerInput'),
+        evAssistInput: document.getElementById('evAssistInput'),
+        btnAddFixEvent: document.getElementById('btnAddFixEvent'),
+        fixEventsList: document.getElementById('fixEventsList'),
+        fixMvpInput: document.getElementById('fixMvpInput'),
+        allPlayersDatalist: document.getElementById('allPlayersDatalist')
+      };
+
+      const TR_DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+      let editingFixtureId = null;
+      let editingEvents = [];
+
+      function switchMainView(mode) {
+        const isLeague = mode === 'league';
+        lgEl.viewBuilder.classList.toggle('hidden', isLeague);
+        lgEl.viewLeague.classList.toggle('hidden', !isLeague);
+        lgEl.navBuilder.className = !isLeague
+          ? 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors cursor-pointer'
+          : 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer';
+        lgEl.navLeague.className = isLeague
+          ? 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors cursor-pointer'
+          : 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-medium rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer';
+        if (isLeague) renderLeagueAll();
+      }
+
+      lgEl.navBuilder.addEventListener('click', () => switchMainView('builder'));
+      lgEl.navLeague.addEventListener('click', () => switchMainView('league'));
+
+      // League Sub-Tabs
+      document.querySelectorAll('.lg-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-lg-tab');
+          document.querySelectorAll('.lg-tab-btn').forEach(b => {
+            const active = b.getAttribute('data-lg-tab') === target;
+            b.className = active
+              ? 'lg-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+              : 'lg-tab-btn px-3 py-1.5 text-xs font-medium rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+          });
+          lgEl.panelFixtures.classList.toggle('hidden', target !== 'fixtures');
+          lgEl.panelStandings.classList.toggle('hidden', target !== 'standings');
+          lgEl.panelLeaders.classList.toggle('hidden', target !== 'leaders');
+        });
+      });
+
+      function renderLeagueSetup() {
+        const lg = state.league;
+        lgEl.nameInput.value = lg.name || 'Halı Saha Süper Ligi';
+        lgEl.formatSelect.value = lg.format || 'league-single';
+        lgEl.startDate.value = lg.startDate || new Date().toISOString().slice(0, 10);
+        lgEl.timeSlots.value = lg.timeSlots || '20:00, 21:00';
+        lgEl.teamCountLabel.textContent = lg.teams.length;
+
+        document.querySelectorAll('.league-day-cb').forEach(cb => {
+          cb.checked = lg.days.includes(Number(cb.value));
+        });
+
+        lgEl.teamsEditor.innerHTML = lg.teams.map((tName, idx) => `
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 text-[11px] font-mono text-[var(--muted-foreground)] text-right">${idx + 1}.</span>
+            <input type="text" data-lg-team-idx="${idx}" value="${escapeHtml(tName)}"
+              class="lg-team-input flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+            ${lg.teams.length > 2 ? `<button type="button" data-lg-del-idx="${idx}" class="lg-team-del px-1.5 py-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">✕</button>` : ''}
+          </div>
+        `).join('');
+      }
+
+      // Schedule date/day/time slots across fixtures
+      function assignScheduleSlots(fixtures, startDateStr, daysArr, timeSlotsStr) {
+        const validDays = (daysArr && daysArr.length) ? daysArr : [3, 6];
+        const slots = String(timeSlotsStr || '20:00, 21:00')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+        const times = slots.length ? slots : ['20:00'];
+
+        const base = startDateStr ? new Date(startDateStr + 'T12:00:00') : new Date();
+        if (Number.isNaN(base.getTime())) base.setTime(Date.now());
+
+        let cursorDate = new Date(base);
+        let slotIdx = 0;
+
+        function nextMatchDay() {
+          for (let guard = 0; guard < 14; guard++) {
+            if (validDays.includes(cursorDate.getDay())) return;
+            cursorDate.setDate(cursorDate.getDate() + 1);
+          }
+        }
+
+        nextMatchDay();
+
+        fixtures.forEach((f, idx) => {
+          if (idx > 0 && slotIdx >= times.length) {
+            slotIdx = 0;
+            cursorDate.setDate(cursorDate.getDate() + 1);
+            nextMatchDay();
+          }
+          const dd = String(cursorDate.getDate()).padStart(2, '0');
+          const mm = String(cursorDate.getMonth() + 1).padStart(2, '0');
+          const yyyy = cursorDate.getFullYear();
+          f.date = `${dd}.${mm}.${yyyy}`;
+          f.dayName = TR_DAYS[cursorDate.getDay()];
+          f.time = times[slotIdx % times.length];
+          slotIdx++;
+        });
+
+        return fixtures;
+      }
+
+      // Round-Robin (Circle Method) & Knockout Bracket Generator
+      function generateLeagueOrTournament() {
+        const lg = state.league;
+        const teams = lg.teams.map(t => t.trim()).filter(Boolean);
+        if (teams.length < 2) {
+          showToast('En az 2 takım eklemelisiniz.');
+          return;
+        }
+        lg.teams = teams;
+
+        let fixtures = [];
+
+        if (lg.format === 'knockout') {
+          // Pad to 4 or 8 bracket size
+          const bracketSize = teams.length <= 2 ? 2 : (teams.length <= 4 ? 4 : 8);
+          const shuffled = [...teams].sort(() => Math.random() - 0.5);
+          while (shuffled.length < bracketSize) shuffled.push('BAY');
+
+          const totalRounds = Math.log2(bracketSize);
+          const roundFixtures = [];
+
+          for (let r = 1; r <= totalRounds; r++) {
+            const matchesInRound = bracketSize / Math.pow(2, r);
+            const roundLabel = matchesInRound === 1 ? 'Final'
+              : (matchesInRound === 2 ? 'Yarı Final' : 'Çeyrek Final');
+            const arr = [];
+            for (let m = 0; m < matchesInRound; m++) {
+              arr.push({
+                id: uid(),
+                round: r,
+                roundLabel,
+                home: r === 1 ? shuffled[m * 2] : 'Belirlenecek',
+                away: r === 1 ? shuffled[m * 2 + 1] : 'Belirlenecek',
+                date: '', dayName: '', time: '',
+                played: false,
+                homeScore: 0, awayScore: 0,
+                events: [], mvp: '',
+                nextFixtureId: null,
+                nextSlot: null
+              });
+            }
+            roundFixtures.push(arr);
+          }
+
+          // Link rounds
+          for (let r = 0; r < roundFixtures.length - 1; r++) {
+            roundFixtures[r].forEach((m, idx) => {
+              const target = roundFixtures[r + 1][Math.floor(idx / 2)];
+              m.nextFixtureId = target.id;
+              m.nextSlot = idx % 2 === 0 ? 'home' : 'away';
+            });
+          }
+
+          // Auto-advance BAY matches in Round 1
+          roundFixtures[0].forEach(m => {
+            if (m.home === 'BAY' && m.away !== 'BAY') {
+              m.played = true; m.homeScore = 0; m.awayScore = 3;
+              const nxt = roundFixtures[1] && roundFixtures[1].find(x => x.id === m.nextFixtureId);
+              if (nxt) nxt[m.nextSlot] = m.away;
+            } else if (m.away === 'BAY' && m.home !== 'BAY') {
+              m.played = true; m.homeScore = 3; m.awayScore = 0;
+              const nxt = roundFixtures[1] && roundFixtures[1].find(x => x.id === m.nextFixtureId);
+              if (nxt) nxt[m.nextSlot] = m.home;
+            }
+          });
+
+          fixtures = roundFixtures.flat();
+        } else {
+          // Circle-method Round-Robin
+          const list = [...teams];
+          if (list.length % 2 === 1) list.push('__BYE__');
+          const n = list.length;
+          const roundsCount = n - 1;
+          const half = n / 2;
+
+          const firstLeg = [];
+          const rot = [...list];
+          for (let r = 0; r < roundsCount; r++) {
+            for (let i = 0; i < half; i++) {
+              const t1 = rot[i];
+              const t2 = rot[n - 1 - i];
+              if (t1 === '__BYE__' || t2 === '__BYE__') continue;
+              const flip = (r + i) % 2 === 1;
+              firstLeg.push({
+                id: uid(),
+                round: r + 1,
+                roundLabel: `${r + 1}. Hafta`,
+                home: flip ? t2 : t1,
+                away: flip ? t1 : t2,
+                date: '', dayName: '', time: '',
+                played: false,
+                homeScore: 0, awayScore: 0,
+                events: [], mvp: ''
+              });
+            }
+            const last = rot.pop();
+            rot.splice(1, 0, last);
+          }
+
+          fixtures = [...firstLeg];
+          if (lg.format === 'league-double') {
+            firstLeg.forEach(m => {
+              fixtures.push({
+                id: uid(),
+                round: m.round + roundsCount,
+                roundLabel: `${m.round + roundsCount}. Hafta`,
+                home: m.away,
+                away: m.home,
+                date: '', dayName: '', time: '',
+                played: false,
+                homeScore: 0, awayScore: 0,
+                events: [], mvp: ''
+              });
+            });
+          }
+        }
+
+        lg.fixtures = assignScheduleSlots(fixtures, lg.startDate, lg.days, lg.timeSlots);
+        saveState('Yeni Fikstür Oluşturuldu');
+        renderLeagueAll();
+        showToast(`${lg.fixtures.length} maçlık fikstür tarih ve saatleriyle oluşturuldu!`);
+      }
+
+      // Compute Standings Table
+      function computeStandings() {
+        const lg = state.league;
+        const map = {};
+        lg.teams.forEach(t => {
+          map[t] = { team: t, o: 0, g: 0, b: 0, m: 0, ag: 0, yg: 0, av: 0, p: 0, form: [] };
+        });
+
+        lg.fixtures.forEach(f => {
+          if (!f.played || f.home === 'BAY' || f.away === 'BAY') return;
+          if (!map[f.home]) map[f.home] = { team: f.home, o: 0, g: 0, b: 0, m: 0, ag: 0, yg: 0, av: 0, p: 0, form: [] };
+          if (!map[f.away]) map[f.away] = { team: f.away, o: 0, g: 0, b: 0, m: 0, ag: 0, yg: 0, av: 0, p: 0, form: [] };
+
+          const h = map[f.home];
+          const a = map[f.away];
+          h.o++; a.o++;
+          h.ag += f.homeScore; h.yg += f.awayScore;
+          a.ag += f.awayScore; a.yg += f.homeScore;
+
+          if (f.homeScore > f.awayScore) {
+            h.g++; h.p += 3; h.form.push('G');
+            a.m++; a.form.push('M');
+          } else if (f.awayScore > f.homeScore) {
+            a.g++; a.p += 3; a.form.push('G');
+            h.m++; h.form.push('M');
+          } else {
+            h.b++; h.p += 1; h.form.push('B');
+            a.b++; a.p += 1; a.form.push('B');
+          }
+          h.av = h.ag - h.yg;
+          a.av = a.ag - a.yg;
+        });
+
+        return Object.values(map).sort((x, y) =>
+          (y.p - x.p) || (y.av - x.av) || (y.ag - x.ag) || x.team.localeCompare(y.team, 'tr')
+        );
+      }
+
+      // Compute Player Statistics (Goals, Assists, Yellow, Red, MVP)
+      function computePlayerLeaders() {
+        const stats = {};
+        const ensure = (name, team) => {
+          const clean = String(name || '').trim();
+          if (!clean) return null;
+          const key = clean.toLowerCase();
+          if (!stats[key]) stats[key] = { name: clean, team: team || '', goals: 0, assists: 0, yellow: 0, red: 0, mvp: 0 };
+          if (team && !stats[key].team) stats[key].team = team;
+          return stats[key];
+        };
+
+        state.league.fixtures.forEach(f => {
+          if (!f.played) return;
+          (f.events || []).forEach(ev => {
+            const p = ensure(ev.player, ev.team);
+            if (!p) return;
+            if (ev.type === 'goal') {
+              p.goals++;
+              if (ev.assist) {
+                const asst = ensure(ev.assist, ev.team);
+                if (asst) asst.assists++;
+              }
+            } else if (ev.type === 'yellow') {
+              p.yellow++;
+            } else if (ev.type === 'red') {
+              p.red++;
+            }
+          });
+          if (f.mvp) {
+            const mp = ensure(f.mvp, '');
+            if (mp) mp.mvp++;
+          }
+        });
+
+        const all = Object.values(stats);
+        return {
+          scorers: [...all].filter(x => x.goals > 0).sort((a, b) => b.goals - a.goals || b.assists - a.assists),
+          assists: [...all].filter(x => x.assists > 0).sort((a, b) => b.assists - a.assists || b.goals - a.goals),
+          mvps: [...all].filter(x => x.mvp > 0).sort((a, b) => b.mvp - a.mvp || b.goals - a.goals),
+          cards: [...all].filter(x => x.yellow > 0 || x.red > 0).sort((a, b) => (b.red * 3 + b.yellow) - (a.red * 3 + a.yellow))
+        };
+      }
+
+      function renderFixtures() {
+        const fixtures = state.league.fixtures || [];
+        if (fixtures.length === 0) {
+          lgEl.fixturesList.innerHTML = `
+            <div class="bg-[var(--card)] border border-dashed border-[var(--border)] rounded-xl p-10 text-center space-y-2">
+              <p class="text-sm font-medium text-[var(--foreground)]">Henüz fikstür oluşturulmadı</p>
+              <p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">
+                Soldan organizasyon adını, takımları, oynanacak gün ve saatleri belirleyip <strong>Fikstür &amp; Turnuva Oluştur</strong> butonuna tıklayın.
+              </p>
+            </div>`;
+          return;
+        }
+
+        // Group by roundLabel
+        const groups = [];
+        const byRound = {};
+        fixtures.forEach(f => {
+          if (!byRound[f.roundLabel]) {
+            byRound[f.roundLabel] = [];
+            groups.push({ label: f.roundLabel, items: byRound[f.roundLabel] });
+          }
+          byRound[f.roundLabel].push(f);
+        });
+
+        lgEl.fixturesList.innerHTML = groups.map(g => `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden surface-card">
+            <div class="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--background)]/50 flex items-center justify-between">
+              <span class="text-xs font-bold text-[var(--foreground)]">${escapeHtml(g.label)}</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">${g.items.length} maç</span>
+            </div>
+            <div class="divide-y divide-[var(--border)]">
+              ${g.items.map(f => {
+                const isBay = f.home === 'BAY' || f.away === 'BAY';
+                const isPending = f.home === 'Belirlenecek' || f.away === 'Belirlenecek';
+                const scoreBox = f.played
+                  ? `<span class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-mono font-bold tabular-nums">${f.homeScore} – ${f.awayScore}</span>`
+                  : `<span class="px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono text-[var(--muted-foreground)]">${escapeHtml(f.time || 'VS')}</span>`;
+
+                const eventsSummary = (f.events || []).filter(e => e.type === 'goal').map(e =>
+                  `⚽ ${escapeHtml(e.player)}${e.assist ? ` (${escapeHtml(e.assist)})` : ''}`
+                ).slice(0, 5).join(' • ');
+
+                return `
+                  <div class="p-3.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums">
+                        ${escapeHtml(f.date)} • ${escapeHtml(f.dayName)} • ${escapeHtml(f.time)}
+                      </div>
+                      ${!isBay && !isPending ? `
+                        <button type="button" data-open-fix="${f.id}"
+                          class="fix-edit-btn px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+                          ${f.played ? 'Düzenle / İstatistik' : 'Skor & Gol Gir'}
+                        </button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-12 items-center gap-2">
+                      <div class="col-span-5 text-right text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(f.home)}</div>
+                      <div class="col-span-2 flex justify-center">${scoreBox}</div>
+                      <div class="col-span-5 text-left text-sm font-semibold text-[var(--foreground)] truncate">${escapeHtml(f.away)}</div>
+                    </div>
+                    ${(eventsSummary || f.mvp) ? `
+                      <div class="text-[11px] text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-1 pt-1">
+                        <span class="truncate">${eventsSummary}</span>
+                        ${f.mvp ? `<span class="font-semibold text-[var(--warning)] shrink-0">★ MVP: ${escapeHtml(f.mvp)}</span>` : ''}
+                      </div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderStandings() {
+        const lg = state.league;
+        if (!lg.fixtures || lg.fixtures.length === 0) {
+          lgEl.standingsContainer.innerHTML = `<div class="p-8 text-center text-xs text-[var(--muted-foreground)]">Puan durumu veya turnuva ağacı için önce fikstür oluşturun.</div>`;
+          return;
+        }
+
+        if (lg.format === 'knockout') {
+          const finalMatch = lg.fixtures.find(f => f.roundLabel === 'Final');
+          const champion = (finalMatch && finalMatch.played)
+            ? (finalMatch.homeScore > finalMatch.awayScore ? finalMatch.home : (finalMatch.awayScore > finalMatch.homeScore ? finalMatch.away : null))
+            : null;
+
+          const rounds = [...new Set(lg.fixtures.map(f => f.round))].sort((a, b) => a - b);
+          lgEl.standingsContainer.innerHTML = `
+            <div class="p-4 space-y-4">
+              ${champion ? `
+                <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--primary)] text-center space-y-1">
+                  <div class="text-xs font-bold text-[var(--primary)]">🏆 TURNUVA ŞAMPİYONU</div>
+                  <div class="text-xl font-extrabold text-[var(--foreground)]">${escapeHtml(champion)}</div>
+                </div>` : ''}
+              <div class="grid grid-cols-1 md:grid-cols-${Math.min(3, rounds.length)} gap-3">
+                ${rounds.map(r => {
+                  const items = lg.fixtures.filter(f => f.round === r);
+                  return `
+                    <div class="space-y-2">
+                      <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase tracking-wide">${escapeHtml(items[0].roundLabel)}</div>
+                      ${items.map(f => `
+                        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
+                          <div class="text-[11px] text-[var(--muted-foreground)]">${escapeHtml(f.date)} • ${escapeHtml(f.time)}</div>
+                          <div class="flex items-center justify-between font-semibold ${f.played && f.homeScore > f.awayScore ? 'text-[var(--success)]' : 'text-[var(--foreground)]'}">
+                            <span class="truncate">${escapeHtml(f.home)}</span>
+                            <span class="font-mono tabular-nums">${f.played ? f.homeScore : '–'}</span>
+                          </div>
+                          <div class="flex items-center justify-between font-semibold ${f.played && f.awayScore > f.homeScore ? 'text-[var(--success)]' : 'text-[var(--foreground)]'}">
+                            <span class="truncate">${escapeHtml(f.away)}</span>
+                            <span class="font-mono tabular-nums">${f.played ? f.awayScore : '–'}</span>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const rows = computeStandings();
+        lgEl.standingsContainer.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <tr>
+                  <th class="px-3 py-2.5 w-8">#</th>
+                  <th class="px-3 py-2.5">Takım</th>
+                  <th class="px-2 py-2.5 text-center">O</th>
+                  <th class="px-2 py-2.5 text-center">G</th>
+                  <th class="px-2 py-2.5 text-center">B</th>
+                  <th class="px-2 py-2.5 text-center">M</th>
+                  <th class="px-2 py-2.5 text-center">AG</th>
+                  <th class="px-2 py-2.5 text-center">YG</th>
+                  <th class="px-2 py-2.5 text-center">AV</th>
+                  <th class="px-3 py-2.5 text-center font-bold text-[var(--foreground)]">P</th>
+                  <th class="px-3 py-2.5 text-right hidden sm:table-cell">Form</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                ${rows.map((r, idx) => `
+                  <tr class="hover:bg-[var(--background)]/50">
+                    <td class="px-3 py-2.5 font-mono font-bold ${idx === 0 ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${idx + 1}</td>
+                    <td class="px-3 py-2.5 font-semibold text-[var(--foreground)]">${escapeHtml(r.team)}</td>
+                    <td class="px-2 py-2.5 text-center font-mono tabular-nums">${r.o}</td>
+                    <td class="px-2 py-2.5 text-center font-mono tabular-nums">${r.g}</td>
+                    <td class="px-2 py-2.5 text-center font-mono tabular-nums">${r.b}</td>
+                    <td class="px-2 py-2.5 text-center font-mono tabular-nums">${r.m}</td>
+                    <td class="px-2 py-2.5 text-center font-mono tabular-nums">${r.ag}</td>
+                    <td class="px-2 py-2.5 text-center font-mono tabular-nums">${r.yg}</td>
+                    <td class="px-2 py-2.5 text-center font-mono tabular-nums">${r.av > 0 ? '+' + r.av : r.av}</td>
+                    <td class="px-3 py-2.5 text-center font-mono font-bold tabular-nums text-[var(--foreground)]">${r.p}</td>
+                    <td class="px-3 py-2.5 text-right hidden sm:table-cell">
+                      <div class="inline-flex items-center gap-1">
+                        ${r.form.slice(-5).map(ch => {
+                          const col = ch === 'G' ? 'var(--success)' : (ch === 'B' ? 'var(--warning)' : 'var(--error)');
+                          return `<span class="w-4 h-4 rounded text-[10px] font-bold inline-flex items-center justify-center text-white" style="background:${col}">${ch}</span>`;
+                        }).join('')}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderLeaders() {
+        const leaders = computePlayerLeaders();
+        const card = (title, items, valFn, emptyTxt) => `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden surface-card">
+            <div class="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--background)]/50 text-xs font-bold text-[var(--foreground)]">${title}</div>
+            <div class="divide-y divide-[var(--border)]">
+              ${items.length === 0
+                ? `<div class="p-5 text-center text-xs text-[var(--muted-foreground)]">${emptyTxt}</div>`
+                : items.slice(0, 10).map((x, idx) => `
+                  <div class="px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-5 font-mono font-bold ${idx === 0 ? 'text-[var(--warning)]' : 'text-[var(--muted-foreground)]'}">${idx + 1}.</span>
+                      <div class="min-w-0">
+                        <div class="font-semibold text-[var(--foreground)] truncate">${escapeHtml(x.name)}</div>
+                        ${x.team ? `<div class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(x.team)}</div>` : ''}
+                      </div>
+                    </div>
+                    <span class="font-mono font-bold tabular-nums text-[var(--foreground)] shrink-0">${valFn(x)}</span>
+                  </div>
+                `).join('')}
+            </div>
+          </div>
+        `;
+
+        lgEl.leadersContainer.innerHTML =
+          card('⚽ Gol Krallığı', leaders.scorers, x => `${x.goals} gol`, 'Henüz gol kaydı yok.') +
+          card('🎯 Asist Krallığı', leaders.assists, x => `${x.assists} asist`, 'Henüz asist kaydı yok.') +
+          card('★ Maçın Adamı (MVP)', leaders.mvps, x => `${x.mvp} MVP`, 'Henüz MVP kaydı yok.') +
+          card('🟨 Disiplin (Kartlar)', leaders.cards, x => `🟨${x.yellow}  🟥${x.red}`, 'Henüz kart kaydı yok.');
+      }
+
+      function renderLeagueAll() {
+        renderLeagueSetup();
+        renderFixtures();
+        renderStandings();
+        renderLeaders();
+      }
+
+      // Fixture Stats Modal Logic
+      function renderFixEventsList() {
+        if (editingEvents.length === 0) {
+          lgEl.fixEventsList.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-1">Henüz gol, asist veya kart eklenmedi.</div>`;
+          return;
+        }
+        lgEl.fixEventsList.innerHTML = editingEvents.map(ev => {
+          const icon = ev.type === 'goal' ? '⚽' : (ev.type === 'yellow' ? '🟨' : '🟥');
+          const assistTxt = ev.type === 'goal' && ev.assist ? ` • Asist: ${escapeHtml(ev.assist)}` : '';
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <div class="truncate">
+                <span>${icon}</span>
+                <span class="font-semibold text-[var(--foreground)] ml-1">${escapeHtml(ev.player)}</span>
+                <span class="text-[var(--muted-foreground)]">(${escapeHtml(ev.team)})${assistTxt}</span>
+              </div>
+              <button type="button" data-ev-del="${ev.id}" class="ev-del-btn text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer px-1">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openFixtureModal(fixId) {
+        const f = state.league.fixtures.find(x => x.id === fixId);
+        if (!f) return;
+        editingFixtureId = fixId;
+        editingEvents = JSON.parse(JSON.stringify(f.events || []));
+
+        lgEl.fixModalTitle.textContent = `${f.home} vs ${f.away}`;
+        lgEl.fixModalMeta.textContent = `${f.roundLabel} • ${f.date} (${f.dayName}) • ${f.time}`;
+        lgEl.fixHomeName.textContent = f.home;
+        lgEl.fixAwayName.textContent = f.away;
+        lgEl.fixHomeScore.value = f.played ? f.homeScore : 0;
+        lgEl.fixAwayScore.value = f.played ? f.awayScore : 0;
+        lgEl.fixMvpInput.value = f.mvp || '';
+
+        lgEl.evTeamSelect.innerHTML = `
+          <option value="${escapeHtml(f.home)}">${escapeHtml(f.home)}</option>
+          <option value="${escapeHtml(f.away)}">${escapeHtml(f.away)}</option>
+        `;
+        lgEl.allPlayersDatalist.innerHTML = state.players.map(p => `<option value="${escapeHtml(p.name)}"></option>`).join('');
+        lgEl.evPlayerInput.value = '';
+        lgEl.evAssistInput.value = '';
+
+        renderFixEventsList();
+        lgEl.fixModal.classList.remove('hidden');
+        lgEl.fixModal.classList.add('flex');
+      }
+
+      function closeFixtureModal() {
+        lgEl.fixModal.classList.add('hidden');
+        lgEl.fixModal.classList.remove('flex');
+        editingFixtureId = null;
+      }
+
+      lgEl.btnAddFixEvent.addEventListener('click', () => {
+        const player = lgEl.evPlayerInput.value.trim();
+        if (!player) {
+          showToast('Lütfen oyuncu adını girin.');
+          return;
+        }
+        const team = lgEl.evTeamSelect.value;
+        const type = lgEl.evTypeSelect.value;
+        const assist = type === 'goal' ? lgEl.evAssistInput.value.trim() : '';
+        editingEvents.push({ id: uid(), team, type, player, assist });
+
+        // Auto-increment score when a goal is added
+        if (type === 'goal') {
+          if (team === lgEl.fixHomeName.textContent) {
+            lgEl.fixHomeScore.value = (Number(lgEl.fixHomeScore.value) || 0) + 1;
+          } else {
+            lgEl.fixAwayScore.value = (Number(lgEl.fixAwayScore.value) || 0) + 1;
+          }
+        }
+        lgEl.evPlayerInput.value = '';
+        lgEl.evAssistInput.value = '';
+        renderFixEventsList();
+      });
+
+      lgEl.fixEventsList.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('ev-del-btn')) return;
+        const eid = e.target.getAttribute('data-ev-del');
+        const removed = editingEvents.find(x => x.id === eid);
+        editingEvents = editingEvents.filter(x => x.id !== eid);
+        if (removed && removed.type === 'goal') {
+          if (removed.team === lgEl.fixHomeName.textContent) {
+            lgEl.fixHomeScore.value = Math.max(0, (Number(lgEl.fixHomeScore.value) || 0) - 1);
+          } else {
+            lgEl.fixAwayScore.value = Math.max(0, (Number(lgEl.fixAwayScore.value) || 0) - 1);
+          }
+        }
+        renderFixEventsList();
+      });
+
+      lgEl.btnSaveFix.addEventListener('click', () => {
+        const f = state.league.fixtures.find(x => x.id === editingFixtureId);
+        if (!f) return;
+        f.homeScore = Math.max(0, Math.round(Number(lgEl.fixHomeScore.value) || 0));
+        f.awayScore = Math.max(0, Math.round(Number(lgEl.fixAwayScore.value) || 0));
+        f.played = true;
+        f.events = editingEvents;
+        f.mvp = lgEl.fixMvpInput.value.trim();
+
+        // Advance winner in Knockout mode
+        if (state.league.format === 'knockout' && f.nextFixtureId) {
+          const nxt = state.league.fixtures.find(x => x.id === f.nextFixtureId);
+          if (nxt) {
+            if (f.homeScore > f.awayScore) nxt[f.nextSlot] = f.home;
+            else if (f.awayScore > f.homeScore) nxt[f.nextSlot] = f.away;
+          }
+        }
+
+        saveState(`Maç Kaydedildi: ${f.home} ${f.homeScore}-${f.awayScore} ${f.away}`);
+        closeFixtureModal();
+        renderLeagueAll();
+        showToast('Maç sonucu, gol/asist ve istatistikler kaydedildi!');
+      });
+
+      lgEl.btnResetFix.addEventListener('click', () => {
+        const f = state.league.fixtures.find(x => x.id === editingFixtureId);
+        if (!f) return;
+        f.played = false; f.homeScore = 0; f.awayScore = 0; f.events = []; f.mvp = '';
+        saveState();
+        closeFixtureModal();
+        renderLeagueAll();
+        showToast('Maç skoru sıfırlandı.');
+      });
+
+      lgEl.btnCloseFix.addEventListener('click', closeFixtureModal);
+      lgEl.btnCancelFix.addEventListener('click', closeFixtureModal);
+      lgEl.fixModal.addEventListener('click', (e) => { if (e.target === lgEl.fixModal) closeFixtureModal(); });
+
+      lgEl.fixturesList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.fix-edit-btn');
+        if (!btn) return;
+        openFixtureModal(btn.getAttribute('data-open-fix'));
+      });
+
+      // League Setup Listeners
+      lgEl.nameInput.addEventListener('input', () => { state.league.name = lgEl.nameInput.value; saveState(); });
+      lgEl.formatSelect.addEventListener('change', () => { state.league.format = lgEl.formatSelect.value; saveState(); });
+      lgEl.startDate.addEventListener('change', () => { state.league.startDate = lgEl.startDate.value; saveState(); });
+      lgEl.timeSlots.addEventListener('input', () => { state.league.timeSlots = lgEl.timeSlots.value; saveState(); });
+
+      document.querySelectorAll('.league-day-cb').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const checked = Array.from(document.querySelectorAll('.league-day-cb:checked')).map(c => Number(c.value));
+          state.league.days = checked.length ? checked : [6];
+          saveState();
+        });
+      });
+
+      lgEl.teamsEditor.addEventListener('input', (e) => {
+        if (!e.target.classList.contains('lg-team-input')) return;
+        const idx = Number(e.target.getAttribute('data-lg-team-idx'));
+        state.league.teams[idx] = e.target.value;
+        saveState();
+      });
+
+      lgEl.teamsEditor.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('lg-team-del')) return;
+        const idx = Number(e.target.getAttribute('data-lg-del-idx'));
+        state.league.teams.splice(idx, 1);
+        saveState();
+        renderLeagueSetup();
+      });
+
+      lgEl.btnAddTeam.addEventListener('click', () => {
+        if (state.league.teams.length >= 8) {
+          showToast('En fazla 8 takım ekleyebilirsiniz.');
+          return;
+        }
+        state.league.teams.push(`${state.league.teams.length + 1}. Takım`);
+        saveState();
+        renderLeagueSetup();
+      });
+
+      lgEl.btnImportCurrent.addEventListener('click', () => {
+        const activeCount = Math.max(2, state.teams.filter(t => t.length > 0).length || state.teamCount);
+        state.league.teams = Array.from({ length: activeCount }, (_, i) => state.teamNames[i] || DEFAULT_TEAM_NAMES[i]);
+        saveState();
+        renderLeagueSetup();
+        showToast(`${activeCount} mevcut takım lige aktarıldı.`);
+      });
+
+      lgEl.btnGenerate.addEventListener('click', generateLeagueOrTournament);
+
+      // ============================================================
+      // LEAGUE / TOURNAMENT SOCIAL MEDIA PNG POSTERS & TEXT SHARE
+      // ============================================================
+      async function shareOrDownloadBlob(blob, fileName, caption) {
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ title: state.league.name || 'Lig Fikstürü', text: caption, files: [file] });
+            showToast('Paylaşım penceresi açıldı!');
+            return;
+          } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Afiş PNG olarak indirildi!');
+      }
+
+      async function exportLeagueFixturePoster() {
+        const lg = state.league;
+        if (!lg.fixtures || lg.fixtures.length === 0) { showToast('Önce fikstür oluşturun.'); return; }
+        const th = POSTER_THEMES[lgEl.posterTheme.value] || POSTER_THEMES.night;
+        const W = 1080, H = 1350;
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, th.bgTop); bg.addColorStop(0.5, th.bgMid); bg.addColorStop(1, th.bgBot);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.accent;
+        ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+        ctx.fillText(lg.format === 'knockout' ? 'TURNUVA FİKSTÜRÜ' : 'LİG FİKSTÜRÜ & MAÇ PROGRAMI', W / 2, 82);
+        ctx.fillStyle = th.text;
+        ctx.font = '900 44px system-ui, -apple-system, sans-serif';
+        ctx.fillText((lg.name || 'Halı Saha Ligi').slice(0, 30), W / 2, 138);
+
+        const shown = lg.fixtures.slice(0, 10);
+        const startY = 190;
+        const rowH = Math.min(102, Math.floor((H - 270) / Math.max(1, shown.length)));
+
+        shown.forEach((f, idx) => {
+          const y = startY + idx * rowH;
+          drawRoundedRect(ctx, 64, y, W - 128, rowH - 14, 18);
+          ctx.fillStyle = th.cardBg; ctx.fill();
+          ctx.strokeStyle = th.cardBorder; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.accent;
+          ctx.font = '700 17px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${f.roundLabel}  •  ${f.date} (${f.dayName})  •  ${f.time}`, 92, y + 30);
+
+          ctx.fillStyle = th.text;
+          ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(f.home.slice(0, 16), W / 2 - 74, y + 66);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = f.played ? th.accent : th.muted;
+          ctx.font = '900 28px monospace';
+          ctx.fillText(f.played ? `${f.homeScore} - ${f.awayScore}` : 'VS', W / 2, y + 66);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.text;
+          ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+          ctx.fillText(f.away.slice(0, 16), W / 2 + 74, y + 66);
+        });
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.muted;
+        ctx.font = '600 19px system-ui, -apple-system, sans-serif';
+        ctx.fillText('Eşit Takım Kurucu ile oluşturuldu', W / 2, H - 38);
+
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        await shareOrDownloadBlob(blob, 'lig-fikstur.png', `${lg.name} — Maç Fikstürü`);
+      }
+
+      async function exportLeagueStandingsPoster() {
+        const lg = state.league;
+        if (!lg.fixtures || lg.fixtures.length === 0) { showToast('Önce fikstür oluşturun.'); return; }
+        const th = POSTER_THEMES[lgEl.posterTheme.value] || POSTER_THEMES.night;
+        const W = 1080, H = 1350;
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, th.bgTop); bg.addColorStop(0.5, th.bgMid); bg.addColorStop(1, th.bgBot);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.accent;
+        ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+        ctx.fillText('PUAN DURUMU & KRALLIK', W / 2, 82);
+        ctx.fillStyle = th.text;
+        ctx.font = '900 44px system-ui, -apple-system, sans-serif';
+        ctx.fillText((lg.name || 'Halı Saha Ligi').slice(0, 30), W / 2, 138);
+
+        const rows = computeStandings().slice(0, 8);
+        const tX = 64, tY = 186, tW = W - 128, tH = 82 + rows.length * 64;
+        drawRoundedRect(ctx, tX, tY, tW, tH, 24);
+        ctx.fillStyle = th.cardBg; ctx.fill();
+        ctx.strokeStyle = th.cardBorder; ctx.lineWidth = 2; ctx.stroke();
+
+        // Table Header
+        ctx.fillStyle = th.muted;
+        ctx.font = '700 20px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('#   TAKIM', tX + 28, tY + 48);
+        ctx.textAlign = 'center';
+        const cols = [580, 650, 720, 790, 870, 955];
+        ['O', 'G', 'B', 'M', 'AV', 'P'].forEach((h, i) => ctx.fillText(h, cols[i], tY + 48));
+
+        rows.forEach((r, idx) => {
+          const ry = tY + 104 + idx * 64;
+          ctx.strokeStyle = th.divider; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(tX + 24, ry - 36); ctx.lineTo(tX + tW - 24, ry - 36); ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = idx === 0 ? th.accent : th.text;
+          ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${idx + 1}.  ${r.team.slice(0, 18)}`, tX + 28, ry);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = th.muted;
+          ctx.font = '600 22px monospace';
+          [r.o, r.g, r.b, r.m, r.av > 0 ? `+${r.av}` : r.av].forEach((v, i) => ctx.fillText(String(v), cols[i], ry));
+          ctx.fillStyle = th.accent;
+          ctx.font = '900 26px monospace';
+          ctx.fillText(String(r.p), cols[5], ry);
+        });
+
+        // Top Scorers & Assists Cards at Bottom
+        const leaders = computePlayerLeaders();
+        const boxY = Math.min(H - 360, tY + tH + 36);
+        const halfW = (tW - 24) / 2;
+
+        const drawLeaderBox = (bx, heading, list, suffix) => {
+          drawRoundedRect(ctx, bx, boxY, halfW, 250, 22);
+          ctx.fillStyle = th.cardBg; ctx.fill();
+          ctx.strokeStyle = th.cardBorder; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.accent;
+          ctx.font = '800 21px system-ui, -apple-system, sans-serif';
+          ctx.fillText(heading, bx + 26, boxY + 44);
+
+          if (list.length === 0) {
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+            ctx.fillText('Henüz veri yok', bx + 26, boxY + 100);
+          } else {
+            list.slice(0, 4).forEach((item, i) => {
+              const ly = boxY + 94 + i * 42;
+              ctx.textAlign = 'left';
+              ctx.fillStyle = th.text;
+              ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+              ctx.fillText(`${i + 1}. ${item.name.slice(0, 14)}`, bx + 26, ly);
+              ctx.textAlign = 'right';
+              ctx.fillStyle = th.accent;
+              ctx.font = '800 22px monospace';
+              ctx.fillText(`${item[suffix]}`, bx + halfW - 26, ly);
+            });
+          }
+        };
+
+        drawLeaderBox(tX, '⚽ GOL KRALLIĞI', leaders.scorers, 'goals');
+        drawLeaderBox(tX + halfW + 24, '🎯 ASİST KRALLIĞI', leaders.assists, 'assists');
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.muted;
+        ctx.font = '600 19px system-ui, -apple-system, sans-serif';
+        ctx.fillText('Eşit Takım Kurucu ile oluşturuldu', W / 2, H - 38);
+
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        await shareOrDownloadBlob(blob, 'lig-puan-durumu.png', `${lg.name} — Puan Durumu & Gol Krallığı`);
+      }
+
+      lgEl.btnShareFixturePng.addEventListener('click', exportLeagueFixturePoster);
+      lgEl.btnShareStandingsPng.addEventListener('click', exportLeagueStandingsPoster);
+
+      lgEl.btnCopyLeagueText.addEventListener('click', () => {
+        const lg = state.league;
+        const lines = [`🏆 *${lg.name}*`, ''];
+        if (lg.format !== 'knockout') {
+          lines.push('📊 *PUAN DURUMU*');
+          computeStandings().forEach((r, i) => {
+            lines.push(`${i + 1}. ${r.team} — ${r.p} P (O:${r.o} AV:${r.av >= 0 ? '+' + r.av : r.av})`);
+          });
+          lines.push('');
+        }
+        lines.push('📅 *FİKSTÜR*');
+        lg.fixtures.forEach(f => {
+          const sc = f.played ? `*${f.homeScore}–${f.awayScore}*` : 'vs';
+          lines.push(`• ${f.date} ${f.time} | ${f.home} ${sc} ${f.away}`);
+        });
+        const leaders = computePlayerLeaders();
+        if (leaders.scorers.length > 0) {
+          lines.push('', '⚽ *GOL KRALLIĞI*');
+          leaders.scorers.slice(0, 5).forEach((s, i) => lines.push(`${i + 1}. ${s.name} (${s.goals} gol)`));
+        }
+        const out = lines.join('\n').trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(out).then(() => showToast('Lig fikstürü ve puan durumu kopyalandı!')).catch(() => fallbackCopy(out));
+        } else {
+          fallbackCopy(out);
+        }
+      });
+
       // Mobile Tabs
       el.mobileTabRoster.addEventListener('click', () => switchMobileTab('roster'));
       el.mobileTabTeams.addEventListener('click', () => switchMobileTab('teams'));
@@ -4072,6 +5318,7 @@
           renderAll();
           updateAutoSaveBadge();
         }
+        renderLeagueAll();
       })();
     })();
   </script>
