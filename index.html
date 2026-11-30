@@ -1,0 +1,3362 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eşit Takım Kurucu — Halı Saha Kadro & Diziliş Uygulaması</title>
+  <meta name="description" content="Halı saha ve takım sporları için puan bazlı otomatik eşit takım kurucu, etkileşimli halı saha dizilişi, sosyal medya afiş oluşturucu, saha ücreti hesaplayıcı ve otomatik yedekleme." />
+  <meta property="og:title" content="Eşit Takım Kurucu — Halı Saha Kadro & Diziliş" />
+  <meta property="og:description" content="Oyuncuları ekle, puanlarını belirle, en dengeli takımları tek tıkla kur ve halı saha dizilişini Instagram Story veya WhatsApp için paylaş." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f4f6f8;
+      --card: #ffffff;
+      --border: #dfe4ea;
+      --card-border: #dfe4ea;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --primary: #15803d;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --link: #15803d;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #dc2626;
+      --chart-2: #2563eb;
+      --chart-3: #eab308;
+      --chart-4: #ea580c;
+      --chart-5: #0891b2;
+      --chart-6: #475569;
+    }
+    html.dark {
+      --background: #0b1220;
+      --card: #111b2e;
+      --border: #233047;
+      --card-border: #233047;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #22c55e;
+      --primary-foreground: #052e16;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --link: #4ade80;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #ef4444;
+      --chart-2: #3b82f6;
+      --chart-3: #facc15;
+      --chart-4: #f97316;
+      --chart-5: #06b6d4;
+      --chart-6: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    /* Custom range slider styling using semantic tokens */
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+    .team-dot-0 { background-color: var(--chart-1); }
+    .team-dot-1 { background-color: var(--chart-2); }
+    .team-dot-2 { background-color: var(--chart-3); }
+    .team-dot-3 { background-color: var(--chart-4); }
+    .team-dot-4 { background-color: var(--chart-5); }
+    .team-dot-5 { background-color: var(--chart-6); }
+
+    .team-bar-0 { background-color: var(--chart-1); }
+    .team-bar-1 { background-color: var(--chart-2); }
+    .team-bar-2 { background-color: var(--chart-3); }
+    .team-bar-3 { background-color: var(--chart-4); }
+    .team-bar-4 { background-color: var(--chart-5); }
+    .team-bar-5 { background-color: var(--chart-6); }
+
+    .swap-selected {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+    /* Subtle fade-in for generated cards */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.22s ease-out both;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
+          Eşit Takım Kurucu
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+          Oyuncuları ekle, puanlarını belirle, oynayacakları seç ve en dengeli takımları tek tıkla oluştur.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="autoSaveBadge" class="text-[11px] font-medium text-[var(--success)] tabular-nums px-2 py-1 rounded-md bg-[var(--card)] border border-[var(--border)]">
+          ✓ Otomatik Kayıt
+        </span>
+        <button id="btnToggleTheme" type="button" title="Açık / Koyu tema değiştir"
+          class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          🌙 Tema
+        </button>
+        <button id="btnLoadSample" type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          Örnek Kadro Yükle
+        </button>
+        <button id="btnOpenImport" type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          Toplu Yükle
+        </button>
+        <button id="btnOpenBackup" type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          Yedekleme Merkezi
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile View Switcher (< lg) -->
+    <div class="flex lg:hidden rounded-lg p-1 bg-[var(--card)] border border-[var(--border)]">
+      <button id="mobileTabRoster" type="button"
+        class="flex-1 py-2 text-xs font-medium rounded-md transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]">
+        Oyuncular (<span id="mobileRosterCount">0</span>)
+      </button>
+      <button id="mobileTabTeams" type="button"
+        class="flex-1 py-2 text-xs font-medium rounded-md transition-colors text-[var(--muted-foreground)]">
+        Kurulan Takımlar
+      </button>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN: Player Pool & Match Controls -->
+      <section id="panelRoster" class="lg:col-span-5 space-y-4">
+
+        <!-- Add Player Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Oyuncu Ekle</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Puan: 1 – 100</span>
+          </div>
+
+          <form id="addPlayerForm" class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <label for="inputPhoto" title="Oyuncu fotoğrafı seç (opsiyonel)"
+                class="relative w-10 h-10 rounded-full border border-dashed border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] flex items-center justify-center cursor-pointer overflow-hidden shrink-0 transition-colors">
+                <img id="inputPhotoPreview" src="" alt="" class="hidden w-full h-full object-cover" />
+                <span id="inputPhotoPlaceholder" class="text-[11px] font-medium text-[var(--muted-foreground)]">Foto</span>
+                <input id="inputPhoto" type="file" accept="image/*" class="hidden" />
+              </label>
+              <div class="flex-1 grid grid-cols-12 gap-2">
+                <div class="col-span-8 sm:col-span-5">
+                  <label for="inputName" class="sr-only">Oyuncu Adı</label>
+                  <input id="inputName" type="text" required placeholder="Oyuncu adı (ör. Ahmet)"
+                    class="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+                </div>
+                <div class="col-span-4 sm:col-span-3">
+                  <label for="inputJersey" class="sr-only">Forma No</label>
+                  <input id="inputJersey" type="number" min="1" max="99" placeholder="No #"
+                    class="w-full px-2 py-2 text-sm text-center font-mono tabular-nums rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+                </div>
+                <div class="col-span-12 sm:col-span-4">
+                  <label for="inputRole" class="sr-only">Mevki</label>
+                  <select id="inputRole"
+                    class="w-full px-2.5 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                    <option value="Genel">Mevki: Genel</option>
+                    <option value="Kaleci">Kaleci</option>
+                    <option value="Defans">Defans</option>
+                    <option value="Orta Saha">Orta Saha</option>
+                    <option value="Forvet">Forvet</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="flex-1 flex items-center gap-2.5">
+                <span class="text-xs text-[var(--muted-foreground)] shrink-0">Güç Puanı</span>
+                <input id="inputScoreRange" type="range" min="1" max="100" value="75" class="flex-1 cursor-pointer" />
+              </div>
+              <input id="inputScoreNum" type="number" min="1" max="100" value="75"
+                class="w-16 px-2 py-1.5 text-sm text-center font-mono tabular-nums rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <button type="submit"
+                class="px-4 py-1.5 text-sm font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer shrink-0">
+                Ekle
+              </button>
+            </div>
+          </form>
+          <input id="rowPhotoInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <!-- Player List Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <!-- Roster Header & Search -->
+          <div class="p-4 border-b border-[var(--border)] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">Oyuncu Havuzu</h2>
+                <p class="text-xs text-[var(--muted-foreground)] tabular-nums mt-0.5">
+                  <span id="selectedCount" class="font-semibold text-[var(--foreground)]">0</span> /
+                  <span id="totalCount">0</span> oyuncu maça seçili
+                  <span id="selectedAvgBadge" class="ml-1.5"></span>
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnSelectAll" type="button"
+                  class="px-2.5 py-1 text-xs rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                  Tümü
+                </button>
+                <button id="btnSelectNone" type="button"
+                  class="px-2.5 py-1 text-xs rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                  Temizle
+                </button>
+                <button id="btnClearRoster" type="button" title="Tüm oyuncuları sil"
+                  class="px-2.5 py-1 text-xs rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--error)] transition-colors cursor-pointer">
+                  Havuzu Sıfırla
+                </button>
+              </div>
+            </div>
+
+            <!-- Search + Sort + Quick Random Pick -->
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="searchPlayer" type="text" placeholder="Oyuncu ara..."
+                class="flex-1 min-w-[130px] px-3 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+              <select id="sortPlayers"
+                class="px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none">
+                <option value="score-desc">Puana göre (Yüksek)</option>
+                <option value="score-asc">Puana göre (Düşük)</option>
+                <option value="name-asc">İsme göre (A–Z)</option>
+                <option value="active-first">Seçililer üstte</option>
+              </select>
+            </div>
+
+            <!-- Quick pick N players -->
+            <div class="flex items-center justify-between gap-2 pt-1 text-xs text-[var(--muted-foreground)]">
+              <span>Hızlı rastgele seçim:</span>
+              <div class="flex items-center gap-1.5">
+                <input id="randomPickCount" type="number" min="2" max="100" value="10"
+                  class="w-14 px-2 py-1 text-xs text-center font-mono tabular-nums rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]" />
+                <button id="btnRandomPick" type="button"
+                  class="px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                  Kişi Seç
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Roster Rows -->
+          <div id="playerList" class="divide-y divide-[var(--border)] max-h-[460px] overflow-y-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Constraints Card (Optional Pair Rules) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Özel Kurallar (Opsiyonel)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">İki oyuncuyu aynı takıma koy veya karşı karşıya getir.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <select id="rulePlayerA" class="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="">1. Oyuncu</option>
+            </select>
+            <select id="ruleType" class="sm:col-span-3 px-2 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="together">Aynı Takımda</option>
+              <option value="apart">Karşı Takımda</option>
+            </select>
+            <select id="rulePlayerB" class="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              <option value="">2. Oyuncu</option>
+            </select>
+            <button id="btnAddRule" type="button"
+              class="sm:col-span-2 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer">
+              Ekle
+            </button>
+          </div>
+
+          <div id="rulesList" class="space-y-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Generator Controls & Balanced Teams Output -->
+      <section id="panelTeams" class="lg:col-span-7 space-y-4 hidden lg:block">
+
+        <!-- Generator Control Bar -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="flex items-center gap-2">
+                <label for="teamCountSelect" class="text-xs font-medium text-[var(--muted-foreground)]">Takım Sayısı</label>
+                <select id="teamCountSelect"
+                  class="px-2.5 py-1.5 text-sm font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                  <option value="2" selected>2 Takım</option>
+                  <option value="3">3 Takım</option>
+                  <option value="4">4 Takım</option>
+                  <option value="5">5 Takım</option>
+                  <option value="6">6 Takım</option>
+                </select>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer select-none">
+                <input id="optBalanceRoles" type="checkbox" checked class="rounded accent-[var(--primary)] cursor-pointer" />
+                <span>Mevkileri de dengele</span>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button id="btnGenerate" type="button"
+                class="flex-1 sm:flex-none px-5 py-2 text-sm font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+                Eşit Takım Kur
+              </button>
+              <button id="btnShuffleAlt" type="button" title="Benzer güçte farklı bir kadro kombinasyonu üret"
+                class="px-3.5 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                Alternatif Bul
+              </button>
+            </div>
+          </div>
+
+          <!-- Balance Summary Strip (shown when teams exist) -->
+          <div id="balanceSummary" class="hidden pt-3 border-t border-[var(--border)] space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Denge Skoru</div>
+                <div id="metricBalancePct" class="text-lg font-semibold font-mono tabular-nums mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Maks. Puan Farkı</div>
+                <div id="metricMaxDiff" class="text-lg font-semibold font-mono tabular-nums mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Ort. Farkı</div>
+                <div id="metricAvgDiff" class="text-lg font-semibold font-mono tabular-nums mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">Oynayan</div>
+                <div id="metricPlayerSplit" class="text-lg font-semibold font-mono tabular-nums mt-0.5">—</div>
+              </div>
+            </div>
+
+            <!-- Power Comparison Bar -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span>Takım Güç Dağılımı</span>
+                <span id="ruleStatusText" class="text-xs"></span>
+              </div>
+              <div id="powerBar" class="w-full h-3 rounded-full overflow-hidden flex bg-[var(--background)] border border-[var(--border)]">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Action Bar for Generated Teams -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <p class="text-xs text-[var(--muted-foreground)]">
+                İpucu: Sahada oyuncuları sürükleyip yerini değiştirin veya iki oyuncuya tıklayıp takas edin.
+              </p>
+              <div class="flex items-center gap-2">
+                <button id="btnCopyWhatsApp" type="button"
+                  class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                  Metin / WhatsApp Kopyala
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Halı Saha Pitch Card -->
+        <div id="pitchCard" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Halı Saha Dizilişi</h2>
+              <select id="pitchMatchupSelect" class="hidden px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Jersey Color Pickers -->
+              <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                <button id="btnColorTeamA" type="button" title="Üst takım forma rengini değiştir"
+                  class="flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+                  <span id="swatchTeamA" class="w-3 h-3 rounded-full border border-black/25"></span>
+                  <span id="labelColorTeamA" class="max-w-[70px] truncate">A</span>
+                </button>
+                <button id="btnColorTeamB" type="button" title="Alt takım forma rengini değiştir"
+                  class="flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+                  <span id="swatchTeamB" class="w-3 h-3 rounded-full border border-black/25"></span>
+                  <span id="labelColorTeamB" class="max-w-[70px] truncate">B</span>
+                </button>
+              </div>
+              <button id="btnResetPitch" type="button"
+                class="px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                Dizilişi Sıfırla
+              </button>
+            </div>
+          </div>
+
+          <!-- Match Details for Social Poster -->
+          <div class="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--background)]/50 grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="inputMatchTitle" type="text" placeholder="Maç başlığı / saha adı (ör. Cuma Halı Saha • Arena)"
+              class="sm:col-span-8 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+            <input id="inputMatchTime" type="text" placeholder="Gün & Saat (ör. Cuma 21:00)"
+              class="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+
+          <!-- Per-Team Formation Selectors -->
+          <div class="px-4 py-2.5 border-b border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="formSwatchA" class="w-2.5 h-2.5 rounded-full shrink-0 border border-black/25"></span>
+              <label for="formationSelectA" id="formLabelA" class="text-xs font-medium text-[var(--muted-foreground)] truncate shrink-0 max-w-[90px]">A Takımı</label>
+              <select id="formationSelectA"
+                class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              </select>
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="formSwatchB" class="w-2.5 h-2.5 rounded-full shrink-0 border border-black/25"></span>
+              <label for="formationSelectB" id="formLabelB" class="text-xs font-medium text-[var(--muted-foreground)] truncate shrink-0 max-w-[90px]">B Takımı</label>
+              <select id="formationSelectB"
+                class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              </select>
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4 bg-[var(--background)] flex justify-center">
+            <div class="w-full max-w-[540px] select-none">
+              <svg id="pitchSvg" viewBox="0 0 600 840" xmlns="http://www.w3.org/2000/svg"
+                class="w-full h-auto rounded-xl shadow-md block touch-none">
+                <!-- Rendered dynamically by JS -->
+              </svg>
+            </div>
+          </div>
+
+          <!-- Social Media Share Studio Bar -->
+          <div class="px-4 py-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <label for="socialFormatSelect" class="text-xs text-[var(--muted-foreground)] shrink-0">Paylaşım Formatı:</label>
+              <select id="socialFormatSelect"
+                class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                <option value="story">Instagram Story (9:16)</option>
+                <option value="post">Gönderi / WhatsApp (4:5)</option>
+                <option value="pitch">Sadece Saha (PNG)</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnCopySocialCaption" type="button"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                Açıklama Kopyala
+              </button>
+              <button id="btnDownloadPitch" type="button"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                PNG İndir
+              </button>
+              <button id="btnShareSocial" type="button"
+                class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+                Sosyal Medyada Paylaş
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Teams Grid -->
+        <div id="teamsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Empty State -->
+          <div class="md:col-span-2 bg-[var(--card)] border border-dashed border-[var(--border)] rounded-xl p-10 text-center space-y-2">
+            <p class="text-sm font-medium text-[var(--foreground)]">Henüz takım kurulmadı</p>
+            <p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">
+              Soldan oyuncu ekleyin (veya "Örnek Kadro Yükle" butonuna tıklayın), maça katılacak oyuncuları işaretleyin ve <strong>Eşit Takım Kur</strong> butonuna basın.
+            </p>
+          </div>
+        </div>
+
+        <!-- Match Center Card (Score/ELO, Pitch Fee Split, Coin Toss & Timer) -->
+        <div id="matchCenterCard" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <!-- Tabs -->
+          <div class="px-4 pt-3 border-b border-[var(--border)] flex items-center gap-1 overflow-x-auto whitespace-nowrap">
+            <button type="button" data-mc-tab="result"
+              class="mc-tab-btn px-3 py-2 text-xs font-semibold border-b-2 border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition-colors">
+              Maç Sonucu & Geçmiş
+            </button>
+            <button type="button" data-mc-tab="fee"
+              class="mc-tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition-colors">
+              Saha Ücreti (₺)
+            </button>
+            <button type="button" data-mc-tab="tools"
+              class="mc-tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition-colors">
+              Kura & Maç Süresi
+            </button>
+          </div>
+
+          <!-- TAB 1: Match Result, Auto-ELO & History -->
+          <div id="mcPanelResult" class="p-4 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-4 space-y-1">
+                <label id="scoreLabelA" for="inputScoreA" class="block text-xs font-medium text-[var(--muted-foreground)] truncate">A Takımı Skoru</label>
+                <input id="inputScoreA" type="number" min="0" max="99" value="0"
+                  class="w-full px-3 py-2 text-base text-center font-mono font-bold tabular-nums rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              </div>
+              <div class="sm:col-span-4 space-y-1">
+                <label id="scoreLabelB" for="inputScoreB" class="block text-xs font-medium text-[var(--muted-foreground)] truncate">B Takımı Skoru</label>
+                <input id="inputScoreB" type="number" min="0" max="99" value="0"
+                  class="w-full px-3 py-2 text-base text-center font-mono font-bold tabular-nums rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              </div>
+              <div class="sm:col-span-4 space-y-1">
+                <label for="selectMvp" class="block text-xs font-medium text-[var(--muted-foreground)]">Maçın Adamı (MVP)</label>
+                <select id="selectMvp"
+                  class="w-full px-2.5 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                  <option value="">Seçilmedi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <label class="flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer select-none">
+                <input id="optAutoElo" type="checkbox" checked class="rounded accent-[var(--primary)] cursor-pointer" />
+                <span>Puanları otomatik güncelle (Kazanan +1, Kaybeden −1, MVP +1)</span>
+              </label>
+              <button id="btnSaveMatch" type="button"
+                class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+                Maçı Kaydet
+              </button>
+            </div>
+
+            <!-- Match History List -->
+            <div class="pt-3 border-t border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[var(--foreground)]">Geçmiş Maçlar (<span id="historyCount">0</span>)</span>
+                <button id="btnClearHistory" type="button"
+                  class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">
+                  Geçmişi Temizle
+                </button>
+              </div>
+              <div id="matchHistoryList" class="space-y-1.5 max-h-48 overflow-y-auto">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Pitch Fee Split & Payment Tracker -->
+          <div id="mcPanelFee" class="hidden p-4 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div class="sm:col-span-5 space-y-1">
+                <label for="inputTotalFee" class="block text-xs font-medium text-[var(--muted-foreground)]">Toplam Saha Ücreti (₺)</label>
+                <input id="inputTotalFee" type="number" min="0" step="50" placeholder="ör. 2400"
+                  class="w-full px-3 py-2 text-sm font-mono font-semibold tabular-nums rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              </div>
+              <div class="sm:col-span-4 pt-4">
+                <label class="flex items-center gap-2 text-xs text-[var(--foreground)] cursor-pointer select-none">
+                  <input id="optGkFree" type="checkbox" checked class="rounded accent-[var(--primary)] cursor-pointer" />
+                  <span>Kaleciler ücretsiz</span>
+                </label>
+              </div>
+              <div class="sm:col-span-3 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-right">
+                <div class="text-[11px] text-[var(--muted-foreground)]">Kişi Başı</div>
+                <div id="feePerPersonText" class="text-base font-bold font-mono tabular-nums text-[var(--foreground)]">0 ₺</div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium text-[var(--foreground)]">Ödeme Takibi (<span id="feePaidCount">0</span>/<span id="feePayerCount">0</span> ödendi)</span>
+                <button id="btnResetPayments" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                  Ödemeleri Sıfırla
+                </button>
+              </div>
+              <div id="feePlayersGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Coin Toss & Match Timer -->
+          <div id="mcPanelTools" class="hidden p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Coin Toss -->
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-between gap-3 text-center">
+              <div class="text-xs font-semibold text-[var(--foreground)]">Santra / Saha Kurası</div>
+              <div id="coinResultBox" class="py-2 space-y-1">
+                <div id="coinWinnerText" class="text-base font-bold text-[var(--foreground)]">Hazır</div>
+                <div id="coinSubText" class="text-xs text-[var(--muted-foreground)]">Başlama vuruşunu belirlemek için kura çek</div>
+              </div>
+              <button id="btnCoinToss" type="button"
+                class="w-full py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+                Kura Çek
+              </button>
+            </div>
+
+            <!-- Match Countdown Timer -->
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] flex flex-col items-center justify-between gap-3 text-center">
+              <div class="w-full flex items-center justify-between">
+                <span class="text-xs font-semibold text-[var(--foreground)]">Maç Kronometresi</span>
+                <select id="timerDurationSelect"
+                  class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+                  <option value="30">30 dk (Devre)</option>
+                  <option value="50">50 dk</option>
+                  <option value="60" selected>60 dk (Maç)</option>
+                </select>
+              </div>
+              <div id="timerDisplay" class="text-3xl font-bold font-mono tabular-nums tracking-wider text-[var(--foreground)] py-1">
+                60:00
+              </div>
+              <div class="w-full flex items-center gap-2">
+                <button id="btnTimerToggle" type="button"
+                  class="flex-1 py-2 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+                  Başlat
+                </button>
+                <button id="btnTimerReset" type="button"
+                  class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+                  Sıfırla
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-lg w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-[var(--foreground)]">Toplu Oyuncu Yükle</h3>
+        <button id="btnCloseImport" type="button" class="text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer px-2 py-1">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Her satıra bir oyuncu yazın. Format: <code class="px-1 py-0.5 rounded bg-[var(--background)]">İsim, Puan</code> veya <code class="px-1 py-0.5 rounded bg-[var(--background)]">İsim, Puan, Mevki</code>. Puan yazılmazsa varsayılan 70 atanır.
+        </p>
+        <textarea id="bulkTextarea" rows="7" placeholder="Ahmet, 88, Forvet&#10;Mehmet, 76, Defans&#10;Can - 82&#10;Emre 91 Kaleci"
+          class="w-full p-3 text-xs font-mono rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
+        <label class="text-xs font-medium text-[var(--link)] hover:underline cursor-pointer">
+          <span>Dosyadan Yükle (.csv / .txt / .json)</span>
+          <input id="fileImportInput" type="file" accept=".csv,.txt,.json" class="hidden" />
+        </label>
+        <div class="flex items-center gap-2">
+          <button id="btnImportReplace" type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+            Mevcutları Değiştir
+          </button>
+          <button id="btnImportAppend" type="button"
+            class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            Listeye Ekle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup & Auto-Restore Center Modal -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-lg w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-[var(--foreground)]">Otomatik Yedekleme Merkezi</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Verilerin her işlemde tarayıcıya (LocalStorage + IndexedDB) otomatik kaydedilir.</p>
+        </div>
+        <button id="btnCloseBackup" type="button" class="text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer px-2 py-1">
+          ✕
+        </button>
+      </div>
+
+      <!-- Portable Export / Restore Actions -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="btnExportJson" type="button"
+          class="px-3 py-2.5 text-left rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Tam Yedek İndir (.json)</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Oyuncular, fotoğraflar, geçmiş ve ayarlar</div>
+        </button>
+
+        <label class="px-3 py-2.5 text-left rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition-colors cursor-pointer block">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Yedekten Geri Yükle (.json)</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Kayıtlı JSON yedeğini tek tıkla aç</div>
+          <input id="backupRestoreInput" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
+
+      <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-wrap items-center justify-between gap-2.5">
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-semibold text-[var(--foreground)]">Başka Cihaza Taşı (Verili HTML İndir)</div>
+          <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Tüm kadro ve fotoğrafların içine gömülü olduğu yeni bir HTML kopyası indirir.</div>
+        </div>
+        <button id="btnExportEmbeddedHtml" type="button"
+          class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer shrink-0">
+          Verili HTML İndir
+        </button>
+      </div>
+
+      <!-- Automatic Rolling Snapshots -->
+      <div class="space-y-2 pt-1 border-t border-[var(--border)]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[var(--foreground)]">Otomatik Geri Yükleme Noktaları</span>
+          <button id="btnManualSnapshot" type="button"
+            class="text-xs font-medium text-[var(--link)] hover:underline cursor-pointer">
+            + Şimdi Anlık Yedek Al
+          </button>
+        </div>
+        <div id="snapshotsList" class="space-y-1.5 max-h-48 overflow-y-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg transition-opacity">
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'esit_takim_kurucu_v1';
+      const SNAPSHOTS_KEY = 'esit_takim_kurucu_snapshots_v1';
+      const EMBEDDED_BACKUP = /*__EMBEDDED_BACKUP_START__*/null/*__EMBEDDED_BACKUP_END__*/;
+      const DEFAULT_TEAM_NAMES = ['A Takımı', 'B Takımı', 'C Takımı', 'D Takımı', 'E Takımı', 'F Takımı'];
+      const VALID_ROLES = ['Genel', 'Kaleci', 'Defans', 'Orta Saha', 'Forvet'];
+      const JERSEY_PALETTE = [
+        { name: 'Kırmızı', fill: '#dc2626', stroke: '#ffffff', text: '#ffffff' },
+        { name: 'Mavi', fill: '#2563eb', stroke: '#ffffff', text: '#ffffff' },
+        { name: 'Beyaz', fill: '#f8fafc', stroke: '#0f172a', text: '#0f172a' },
+        { name: 'Sarı', fill: '#eab308', stroke: '#0f172a', text: '#0f172a' },
+        { name: 'Turuncu', fill: '#ea580c', stroke: '#ffffff', text: '#ffffff' },
+        { name: 'Siyah', fill: '#18181b', stroke: '#f8fafc', text: '#ffffff' },
+        { name: 'Turkuaz', fill: '#0891b2', stroke: '#ffffff', text: '#ffffff' }
+      ];
+
+      // Application State
+      let state = {
+        players: [],       // { id, name, score, role, active, photo?, matches?, wins? }
+        rules: [],         // { id, playerA, playerB, type: 'together' | 'apart' }
+        teamCount: 2,
+        balanceRoles: true,
+        teamNames: [...DEFAULT_TEAM_NAMES],
+        teamColors: [0, 1, 3, 4, 2, 5], // Indices into JERSEY_PALETTE
+        teamFormations: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto'],
+        teams: [],         // Array of arrays of player IDs
+        pitchPositions: {}, // Optional manual overrides: { [playerId]: { x, y } }
+        matchTitle: 'Halı Saha Maçı',
+        matchTime: '',
+        matchHistory: [],  // { id, date, teamA, teamB, scoreA, scoreB, mvp }
+        totalFee: '',
+        gkFree: true,
+        paidPlayers: {}    // { [playerId]: true }
+      };
+
+      let pitchMatchup = [0, 1];
+      let swapSelection = null; // { teamIdx, playerId }
+      let pendingNewPhoto = null;
+      let photoUploadTargetId = null;
+      let lastBalancePct = 100;
+      let toastTimer = null;
+
+      // DOM Elements
+      const el = {
+        addForm: document.getElementById('addPlayerForm'),
+        inputPhoto: document.getElementById('inputPhoto'),
+        inputPhotoPreview: document.getElementById('inputPhotoPreview'),
+        inputPhotoPlaceholder: document.getElementById('inputPhotoPlaceholder'),
+        rowPhotoInput: document.getElementById('rowPhotoInput'),
+        inputName: document.getElementById('inputName'),
+        inputJersey: document.getElementById('inputJersey'),
+        inputRole: document.getElementById('inputRole'),
+        inputScoreRange: document.getElementById('inputScoreRange'),
+        inputScoreNum: document.getElementById('inputScoreNum'),
+        playerList: document.getElementById('playerList'),
+        selectedCount: document.getElementById('selectedCount'),
+        totalCount: document.getElementById('totalCount'),
+        selectedAvgBadge: document.getElementById('selectedAvgBadge'),
+        searchPlayer: document.getElementById('searchPlayer'),
+        sortPlayers: document.getElementById('sortPlayers'),
+        randomPickCount: document.getElementById('randomPickCount'),
+        btnRandomPick: document.getElementById('btnRandomPick'),
+        btnSelectAll: document.getElementById('btnSelectAll'),
+        btnSelectNone: document.getElementById('btnSelectNone'),
+        btnClearRoster: document.getElementById('btnClearRoster'),
+        btnLoadSample: document.getElementById('btnLoadSample'),
+        btnOpenImport: document.getElementById('btnOpenImport'),
+        btnExportJson: document.getElementById('btnExportJson'),
+        autoSaveBadge: document.getElementById('autoSaveBadge'),
+        btnOpenBackup: document.getElementById('btnOpenBackup'),
+        backupModal: document.getElementById('backupModal'),
+        btnCloseBackup: document.getElementById('btnCloseBackup'),
+        backupRestoreInput: document.getElementById('backupRestoreInput'),
+        btnExportEmbeddedHtml: document.getElementById('btnExportEmbeddedHtml'),
+        btnManualSnapshot: document.getElementById('btnManualSnapshot'),
+        snapshotsList: document.getElementById('snapshotsList'),
+        rulePlayerA: document.getElementById('rulePlayerA'),
+        rulePlayerB: document.getElementById('rulePlayerB'),
+        ruleType: document.getElementById('ruleType'),
+        btnAddRule: document.getElementById('btnAddRule'),
+        rulesList: document.getElementById('rulesList'),
+        teamCountSelect: document.getElementById('teamCountSelect'),
+        optBalanceRoles: document.getElementById('optBalanceRoles'),
+        btnGenerate: document.getElementById('btnGenerate'),
+        btnShuffleAlt: document.getElementById('btnShuffleAlt'),
+        balanceSummary: document.getElementById('balanceSummary'),
+        metricBalancePct: document.getElementById('metricBalancePct'),
+        metricMaxDiff: document.getElementById('metricMaxDiff'),
+        metricAvgDiff: document.getElementById('metricAvgDiff'),
+        metricPlayerSplit: document.getElementById('metricPlayerSplit'),
+        ruleStatusText: document.getElementById('ruleStatusText'),
+        powerBar: document.getElementById('powerBar'),
+        pitchCard: document.getElementById('pitchCard'),
+        pitchSvg: document.getElementById('pitchSvg'),
+        pitchMatchupSelect: document.getElementById('pitchMatchupSelect'),
+        inputMatchTitle: document.getElementById('inputMatchTitle'),
+        inputMatchTime: document.getElementById('inputMatchTime'),
+        formSwatchA: document.getElementById('formSwatchA'),
+        formLabelA: document.getElementById('formLabelA'),
+        formationSelectA: document.getElementById('formationSelectA'),
+        formSwatchB: document.getElementById('formSwatchB'),
+        formLabelB: document.getElementById('formLabelB'),
+        formationSelectB: document.getElementById('formationSelectB'),
+        socialFormatSelect: document.getElementById('socialFormatSelect'),
+        btnCopySocialCaption: document.getElementById('btnCopySocialCaption'),
+        btnShareSocial: document.getElementById('btnShareSocial'),
+        btnColorTeamA: document.getElementById('btnColorTeamA'),
+        btnColorTeamB: document.getElementById('btnColorTeamB'),
+        swatchTeamA: document.getElementById('swatchTeamA'),
+        swatchTeamB: document.getElementById('swatchTeamB'),
+        labelColorTeamA: document.getElementById('labelColorTeamA'),
+        labelColorTeamB: document.getElementById('labelColorTeamB'),
+        btnResetPitch: document.getElementById('btnResetPitch'),
+        btnDownloadPitch: document.getElementById('btnDownloadPitch'),
+        teamsContainer: document.getElementById('teamsContainer'),
+        matchCenterCard: document.getElementById('matchCenterCard'),
+        mcPanelResult: document.getElementById('mcPanelResult'),
+        mcPanelFee: document.getElementById('mcPanelFee'),
+        mcPanelTools: document.getElementById('mcPanelTools'),
+        scoreLabelA: document.getElementById('scoreLabelA'),
+        scoreLabelB: document.getElementById('scoreLabelB'),
+        inputScoreA: document.getElementById('inputScoreA'),
+        inputScoreB: document.getElementById('inputScoreB'),
+        selectMvp: document.getElementById('selectMvp'),
+        optAutoElo: document.getElementById('optAutoElo'),
+        btnSaveMatch: document.getElementById('btnSaveMatch'),
+        historyCount: document.getElementById('historyCount'),
+        matchHistoryList: document.getElementById('matchHistoryList'),
+        btnClearHistory: document.getElementById('btnClearHistory'),
+        inputTotalFee: document.getElementById('inputTotalFee'),
+        optGkFree: document.getElementById('optGkFree'),
+        feePerPersonText: document.getElementById('feePerPersonText'),
+        feePaidCount: document.getElementById('feePaidCount'),
+        feePayerCount: document.getElementById('feePayerCount'),
+        feePlayersGrid: document.getElementById('feePlayersGrid'),
+        btnResetPayments: document.getElementById('btnResetPayments'),
+        coinWinnerText: document.getElementById('coinWinnerText'),
+        coinSubText: document.getElementById('coinSubText'),
+        btnCoinToss: document.getElementById('btnCoinToss'),
+        timerDurationSelect: document.getElementById('timerDurationSelect'),
+        timerDisplay: document.getElementById('timerDisplay'),
+        btnTimerToggle: document.getElementById('btnTimerToggle'),
+        btnTimerReset: document.getElementById('btnTimerReset'),
+        btnCopyWhatsApp: document.getElementById('btnCopyWhatsApp'),
+        importModal: document.getElementById('importModal'),
+        btnCloseImport: document.getElementById('btnCloseImport'),
+        bulkTextarea: document.getElementById('bulkTextarea'),
+        fileImportInput: document.getElementById('fileImportInput'),
+        btnImportAppend: document.getElementById('btnImportAppend'),
+        btnImportReplace: document.getElementById('btnImportReplace'),
+        toast: document.getElementById('toast'),
+        mobileTabRoster: document.getElementById('mobileTabRoster'),
+        mobileTabTeams: document.getElementById('mobileTabTeams'),
+        mobileRosterCount: document.getElementById('mobileRosterCount'),
+        panelRoster: document.getElementById('panelRoster'),
+        panelTeams: document.getElementById('panelTeams')
+      };
+
+      // Utilities
+      function uid() {
+        return 'p_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      }
+
+      function clampScore(v) {
+        const n = Math.round(Number(v));
+        if (Number.isNaN(n)) return 70;
+        return Math.max(1, Math.min(100, n));
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getInitials(name) {
+        const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return '?';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      // Center-crop and compress uploaded player photo to 160x160 JPEG (~8KB)
+      function processAvatarFile(file) {
+        return new Promise((resolve, reject) => {
+          if (!file || !file.type.startsWith('image/')) {
+            reject(new Error('Lütfen geçerli bir görsel dosyası seçin.'));
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const size = 160;
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = (img.width - minSide) / 2;
+              const sy = (img.height - minSide) / 2;
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              resolve(canvas.toDataURL('image/jpeg', 0.82));
+            };
+            img.onerror = () => reject(new Error('Görsel okunamadı.'));
+            img.src = reader.result;
+          };
+          reader.onerror = () => reject(new Error('Dosya okunamadı.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('hidden');
+        }, 2600);
+      }
+
+      // ============================================================
+      // DUAL PERSISTENCE (LocalStorage + IndexedDB) & AUTO-SNAPSHOTS
+      // ============================================================
+      const IDB_NAME = 'EsitTakimKurucuDB';
+      const IDB_STORE = 'kv';
+      let lastAutoSnapshotAt = 0;
+
+      function openBackupDb() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error('no idb')); return; }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbPut(key, val) {
+        try {
+          const db = await openBackupDb();
+          await new Promise((res, rej) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(val, key);
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+          db.close();
+        } catch (_) {}
+      }
+
+      async function idbGet(key) {
+        try {
+          const db = await openBackupDb();
+          const val = await new Promise((res, rej) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+          });
+          db.close();
+          return val ?? null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function updateAutoSaveBadge() {
+        if (!el.autoSaveBadge) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        el.autoSaveBadge.textContent = `✓ Kaydedildi ${hh}:${mm}`;
+      }
+
+      async function loadSnapshots() {
+        let list = await idbGet(SNAPSHOTS_KEY);
+        if (!Array.isArray(list)) {
+          try {
+            const raw = localStorage.getItem(SNAPSHOTS_KEY);
+            list = raw ? JSON.parse(raw) : [];
+          } catch (_) { list = []; }
+        }
+        return Array.isArray(list) ? list : [];
+      }
+
+      async function createAutoSnapshot(reason = 'Otomatik Yedek', force = false) {
+        const now = Date.now();
+        if (!force && (now - lastAutoSnapshotAt < 45000 || state.players.length === 0)) return;
+        lastAutoSnapshotAt = now;
+
+        const d = new Date(now);
+        const label = d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) + ' ' +
+          d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+        const snap = {
+          id: uid(),
+          time: label,
+          reason,
+          playerCount: state.players.length,
+          matchCount: state.matchHistory.length,
+          data: JSON.parse(JSON.stringify(state))
+        };
+
+        const list = await loadSnapshots();
+        list.unshift(snap);
+        const trimmed = list.slice(0, 6);
+        await idbPut(SNAPSHOTS_KEY, trimmed);
+        try {
+          // Keep lightweight snapshot fallback in localStorage if it fits
+          localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(trimmed.slice(0, 3)));
+        } catch (_) {}
+      }
+
+      function saveState(snapshotReason = null) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // If localStorage hits quota (e.g. many photos), IndexedDB still stores full state
+        }
+        idbPut(STORAGE_KEY, JSON.parse(JSON.stringify(state)));
+        updateAutoSaveBadge();
+        if (snapshotReason) {
+          createAutoSnapshot(snapshotReason, true);
+        } else {
+          createAutoSnapshot('Otomatik Kayıt', false);
+        }
+      }
+
+      function hydrateStateFromObject(parsed) {
+        if (!parsed || typeof parsed !== 'object') return false;
+        if (Array.isArray(parsed.players)) {
+          state.players = parsed.players.map(p => ({
+            id: p.id || uid(),
+            name: String(p.name || 'Oyuncu').trim(),
+            score: clampScore(p.score),
+            role: VALID_ROLES.includes(p.role) ? p.role : 'Genel',
+            jerseyNumber: parseJersey(p.jerseyNumber),
+            active: p.active !== false,
+            photo: typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : null,
+            matches: Number(p.matches) || 0,
+            wins: Number(p.wins) || 0
+          }));
+        }
+        if (Array.isArray(parsed.rules)) state.rules = parsed.rules;
+        if (parsed.teamCount) state.teamCount = Math.max(2, Math.min(6, Number(parsed.teamCount)));
+        if (typeof parsed.balanceRoles === 'boolean') state.balanceRoles = parsed.balanceRoles;
+        if (Array.isArray(parsed.teamNames) && parsed.teamNames.length >= 6) state.teamNames = parsed.teamNames;
+        if (Array.isArray(parsed.teamColors) && parsed.teamColors.length >= 6) state.teamColors = parsed.teamColors;
+        if (Array.isArray(parsed.teamFormations) && parsed.teamFormations.length >= 6) state.teamFormations = parsed.teamFormations;
+        if (Array.isArray(parsed.teams)) state.teams = parsed.teams;
+        if (parsed.pitchPositions && typeof parsed.pitchPositions === 'object') state.pitchPositions = parsed.pitchPositions;
+        if (typeof parsed.matchTitle === 'string') state.matchTitle = parsed.matchTitle;
+        if (typeof parsed.matchTime === 'string') state.matchTime = parsed.matchTime;
+        if (Array.isArray(parsed.matchHistory)) state.matchHistory = parsed.matchHistory;
+        if (parsed.totalFee !== undefined) state.totalFee = String(parsed.totalFee);
+        if (typeof parsed.gkFree === 'boolean') state.gkFree = parsed.gkFree;
+        if (parsed.paidPlayers && typeof parsed.paidPlayers === 'object') state.paidPlayers = parsed.paidPlayers;
+        return state.players.length > 0;
+      }
+
+      async function loadState() {
+        // 1. Try IndexedDB first (larger capacity, holds all photos reliably)
+        const idbData = await idbGet(STORAGE_KEY);
+        if (idbData && hydrateStateFromObject(idbData)) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+          return true;
+        }
+        // 2. Fallback to localStorage
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw && hydrateStateFromObject(JSON.parse(raw))) {
+            idbPut(STORAGE_KEY, JSON.parse(JSON.stringify(state)));
+            return true;
+          }
+        } catch (_) {}
+        // 3. Fallback to embedded HTML backup (when opened on a new device!)
+        if (EMBEDDED_BACKUP && hydrateStateFromObject(EMBEDDED_BACKUP)) {
+          saveState('Gömülü Yedekten Yüklendi');
+          return true;
+        }
+        return false;
+      }
+
+      function parseJersey(v) {
+        if (v === null || v === undefined || String(v).trim() === '') return null;
+        const n = Math.round(Number(v));
+        if (Number.isNaN(n) || n < 1 || n > 99) return null;
+        return n;
+      }
+
+      function getPlayerById(id) {
+        return state.players.find(p => p.id === id);
+      }
+
+      // Sample Data
+      function loadSampleRoster() {
+        const sample = [
+          { name: 'Volkan', score: 86, role: 'Kaleci', jerseyNumber: 1, active: true },
+          { name: 'Mert', score: 82, role: 'Kaleci', jerseyNumber: 12, active: true },
+          { name: 'Ahmet', score: 92, role: 'Forvet', jerseyNumber: 10, active: true },
+          { name: 'Burak', score: 89, role: 'Orta Saha', jerseyNumber: 8, active: true },
+          { name: 'Kerem', score: 85, role: 'Forvet', jerseyNumber: 9, active: true },
+          { name: 'Emre', score: 81, role: 'Defans', jerseyNumber: 4, active: true },
+          { name: 'Can', score: 79, role: 'Orta Saha', jerseyNumber: 6, active: true },
+          { name: 'Oğuz', score: 76, role: 'Defans', jerseyNumber: 5, active: true },
+          { name: 'Yusuf', score: 74, role: 'Orta Saha', jerseyNumber: 7, active: true },
+          { name: 'Selim', score: 71, role: 'Defans', jerseyNumber: 3, active: true },
+          { name: 'Arda', score: 68, role: 'Forvet', jerseyNumber: 11, active: true },
+          { name: 'Deniz', score: 65, role: 'Defans', jerseyNumber: 2, active: true },
+          { name: 'Kaan', score: 77, role: 'Orta Saha', jerseyNumber: 14, active: false },
+          { name: 'Efe', score: 62, role: 'Genel', jerseyNumber: 17, active: false }
+        ];
+        state.players = sample.map(s => ({ id: uid(), ...s }));
+        state.rules = [];
+        state.teams = [];
+        state.pitchPositions = {};
+        pitchMatchup = [0, 1];
+        swapSelection = null;
+        saveState();
+        renderAll();
+        generateBalancedTeams(false);
+        showToast('14 oyunculu örnek kadro yüklendi ve takımlar kuruldu.');
+      }
+
+      // ============================================================
+      // BALANCED TEAM OPTIMIZATION ENGINE
+      // ============================================================
+      function evaluateAssignment(teams, playersMap, activeRules, balanceRoles) {
+        const k = teams.length;
+        const sums = new Array(k).fill(0);
+        const avgs = new Array(k).fill(0);
+        const roleMaps = Array.from({ length: k }, () => ({}));
+        const teamOf = {};
+
+        for (let t = 0; t < k; t++) {
+          const team = teams[t];
+          let sum = 0;
+          for (const pid of team) {
+            const p = playersMap[pid];
+            sum += p.score;
+            teamOf[pid] = t;
+            if (p.role && p.role !== 'Genel') {
+              roleMaps[t][p.role] = (roleMaps[t][p.role] || 0) + 1;
+            }
+          }
+          sums[t] = sum;
+          avgs[t] = team.length > 0 ? sum / team.length : 0;
+        }
+
+        const maxSum = Math.max(...sums);
+        const minSum = Math.min(...sums);
+        const sumRange = maxSum - minSum;
+
+        const meanSum = sums.reduce((a, b) => a + b, 0) / k;
+        let sumVariance = 0;
+        for (const s of sums) sumVariance += (s - meanSum) ** 2;
+
+        const maxAvg = Math.max(...avgs);
+        const minAvg = Math.min(...avgs);
+        const avgRange = maxAvg - minAvg;
+
+        // Role imbalance penalty (especially Goalkeepers)
+        let rolePenalty = 0;
+        if (balanceRoles) {
+          const allRoles = new Set();
+          for (const rm of roleMaps) Object.keys(rm).forEach(r => allRoles.add(r));
+          for (const role of allRoles) {
+            const counts = roleMaps.map(rm => rm[role] || 0);
+            const spread = Math.max(...counts) - Math.min(...counts);
+            if (spread > 1) {
+              const weight = role === 'Kaleci' ? 45 : 12;
+              rolePenalty += (spread - 1) * weight;
+            }
+          }
+        }
+
+        // Pair rule penalty
+        let rulePenalty = 0;
+        for (const r of activeRules) {
+          const tA = teamOf[r.playerA];
+          const tB = teamOf[r.playerB];
+          if (tA === undefined || tB === undefined) continue;
+          if (r.type === 'together' && tA !== tB) rulePenalty += 5000;
+          if (r.type === 'apart' && tA === tB) rulePenalty += 5000;
+        }
+
+        // Combined objective: minimize rule violations, then sum range & variance, then avg range & role spread
+        return rulePenalty + (sumRange * 20) + (sumVariance * 2.5) + (avgRange * 15) + rolePenalty;
+      }
+
+      function generateBalancedTeams(randomizedAlternative = false) {
+        const activePlayers = state.players.filter(p => p.active);
+        const k = state.teamCount;
+
+        if (activePlayers.length < k) {
+          showToast(`En az ${k} seçili oyuncu gerekiyor (şu an ${activePlayers.length}).`);
+          return;
+        }
+
+        const playersMap = {};
+        activePlayers.forEach(p => { playersMap[p.id] = p; });
+
+        const activeIds = new Set(activePlayers.map(p => p.id));
+        const activeRules = state.rules.filter(r => activeIds.has(r.playerA) && activeIds.has(r.playerB));
+
+        // Compute target team sizes (as equal as possible, differing by at most 1)
+        const baseSize = Math.floor(activePlayers.length / k);
+        const extra = activePlayers.length % k;
+        const targetSizes = Array.from({ length: k }, (_, i) => baseSize + (i < extra ? 1 : 0));
+
+        // Helper to build a candidate solution via randomized/sorted snake draft + 2-opt local search
+        function runSingleTrial(noiseStrength) {
+          const ordered = [...activePlayers].sort((a, b) => {
+            const jitterA = noiseStrength ? (Math.random() - 0.5) * noiseStrength : 0;
+            const jitterB = noiseStrength ? (Math.random() - 0.5) * noiseStrength : 0;
+            return (b.score + jitterB) - (a.score + jitterA);
+          });
+
+          const teams = Array.from({ length: k }, () => []);
+          const teamSums = new Array(k).fill(0);
+
+          // Greedy assign each player to the team with lowest current sum that still has capacity
+          for (const p of ordered) {
+            let bestT = -1;
+            let bestScore = Infinity;
+            for (let t = 0; t < k; t++) {
+              if (teams[t].length >= targetSizes[t]) continue;
+              const tieBreak = Math.random() * 0.01;
+              if (teamSums[t] + tieBreak < bestScore) {
+                bestScore = teamSums[t] + tieBreak;
+                bestT = t;
+              }
+            }
+            teams[bestT].push(p.id);
+            teamSums[bestT] += p.score;
+          }
+
+          // Local search: 1-for-1 swaps between any two teams until no improvement
+          let currentCost = evaluateAssignment(teams, playersMap, activeRules, state.balanceRoles);
+          let improved = true;
+          let iter = 0;
+          while (improved && iter < 80) {
+            improved = false;
+            iter++;
+            for (let t1 = 0; t1 < k; t1++) {
+              for (let t2 = t1 + 1; t2 < k; t2++) {
+                for (let i = 0; i < teams[t1].length; i++) {
+                  for (let j = 0; j < teams[t2].length; j++) {
+                    // Swap
+                    const tmp = teams[t1][i];
+                    teams[t1][i] = teams[t2][j];
+                    teams[t2][j] = tmp;
+
+                    const newCost = evaluateAssignment(teams, playersMap, activeRules, state.balanceRoles);
+                    if (newCost + 1e-9 < currentCost) {
+                      currentCost = newCost;
+                      improved = true;
+                    } else {
+                      // Revert
+                      teams[t2][j] = teams[t1][i];
+                      teams[t1][i] = tmp;
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          return { teams, cost: currentCost };
+        }
+
+        // Run multi-start optimization
+        const trials = randomizedAlternative ? 40 : 120;
+        const candidates = [];
+
+        for (let t = 0; t < trials; t++) {
+          const noise = t === 0 && !randomizedAlternative ? 0 : (t < 20 ? 6 : 25);
+          candidates.push(runSingleTrial(noise));
+        }
+
+        candidates.sort((a, b) => a.cost - b.cost);
+
+        let chosen = candidates[0].teams;
+
+        // If user clicked "Alternatif Bul", pick a different near-optimal partition if available
+        if (randomizedAlternative && state.teams.length === k) {
+          const signature = (tList) =>
+            tList.map(arr => [...arr].sort().join(',')).sort().join('|');
+          const prevSig = signature(state.teams);
+          const bestCost = candidates[0].cost;
+
+          const nearBestDifferent = candidates.filter(c =>
+            c.cost <= bestCost + 35 && signature(c.teams) !== prevSig
+          );
+          if (nearBestDifferent.length > 0) {
+            const pickIdx = Math.floor(Math.random() * Math.min(nearBestDifferent.length, 6));
+            chosen = nearBestDifferent[pickIdx].teams;
+          }
+        }
+
+        // Sort players inside each team by score descending
+        chosen.forEach(team => {
+          team.sort((a, b) => playersMap[b].score - playersMap[a].score);
+        });
+
+        state.teams = chosen;
+        state.pitchPositions = {};
+        if (pitchMatchup[0] >= k || pitchMatchup[1] >= k) pitchMatchup = [0, 1];
+        swapSelection = null;
+        saveState();
+        renderTeams();
+
+        // On mobile, switch to Teams tab automatically after generating
+        if (window.innerWidth < 1024) {
+          switchMobileTab('teams');
+        }
+      }
+
+      // ============================================================
+      // RENDERING
+      // ============================================================
+      function renderRoster() {
+        const query = el.searchPlayer.value.trim().toLowerCase();
+        const sortBy = el.sortPlayers.value;
+
+        let filtered = state.players.filter(p =>
+          !query || p.name.toLowerCase().includes(query) || p.role.toLowerCase().includes(query)
+        );
+
+        filtered.sort((a, b) => {
+          if (sortBy === 'score-desc') return b.score - a.score || a.name.localeCompare(b.name, 'tr');
+          if (sortBy === 'score-asc') return a.score - b.score || a.name.localeCompare(b.name, 'tr');
+          if (sortBy === 'name-asc') return a.name.localeCompare(b.name, 'tr');
+          if (sortBy === 'active-first') return (b.active - a.active) || (b.score - a.score);
+          return 0;
+        });
+
+        const selected = state.players.filter(p => p.active);
+        el.selectedCount.textContent = selected.length;
+        el.totalCount.textContent = state.players.length;
+        el.mobileRosterCount.textContent = `${selected.length}/${state.players.length}`;
+
+        if (selected.length > 0) {
+          const avg = (selected.reduce((s, p) => s + p.score, 0) / selected.length).toFixed(1);
+          el.selectedAvgBadge.textContent = `• Ort. ${avg}`;
+        } else {
+          el.selectedAvgBadge.textContent = '';
+        }
+
+        if (state.players.length === 0) {
+          el.playerList.innerHTML = `
+            <div class="p-8 text-center space-y-1.5">
+              <p class="text-sm font-medium text-[var(--foreground)]">Oyuncu listeniz boş</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Yukarıdan oyuncu ekleyin veya "Örnek Kadro Yükle" ile hemen deneyin.</p>
+            </div>`;
+          return;
+        }
+
+        if (filtered.length === 0) {
+          el.playerList.innerHTML = `
+            <div class="p-6 text-center text-xs text-[var(--muted-foreground)]">
+              Aramanızla eşleşen oyuncu bulunamadı.
+            </div>`;
+          return;
+        }
+
+        el.playerList.innerHTML = filtered.map(p => {
+          const roleBadge = p.role && p.role !== 'Genel'
+            ? `<span class="px-1.5 py-0.5 text-[11px] rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${escapeHtml(p.role)}</span>`
+            : '';
+
+          const avatarHtml = p.photo
+            ? `<img src="${p.photo}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />`
+            : `<span class="text-[11px] font-semibold text-[var(--muted-foreground)]">${escapeHtml(getInitials(p.name))}</span>`;
+
+          return `
+            <div class="flex items-center gap-2.5 px-4 py-2.5 transition-colors ${p.active ? '' : 'opacity-55'}" data-id="${p.id}">
+              <input type="checkbox" ${p.active ? 'checked' : ''}
+                class="player-toggle w-4 h-4 rounded accent-[var(--primary)] cursor-pointer shrink-0"
+                aria-label="${escapeHtml(p.name)} maça katılıyor" />
+
+              <button type="button" class="player-photo-btn w-8 h-8 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] flex items-center justify-center overflow-hidden shrink-0 cursor-pointer transition-colors"
+                title="Fotoğraf yükle / değiştir">
+                ${avatarHtml}
+              </button>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm font-medium text-[var(--foreground)] truncate">${escapeHtml(p.name)}</span>
+                  ${roleBadge}
+                </div>
+              </div>
+
+              <input type="number" min="1" max="99" value="${p.jerseyNumber ?? ''}" placeholder="#"
+                title="Forma numarası (1–99)"
+                class="jersey-edit w-10 py-0.5 text-xs text-center font-mono tabular-nums rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)] shrink-0" />
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" class="score-dec w-6 h-6 text-xs rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" title="Puanı azalt">−</button>
+                <input type="number" min="1" max="100" value="${p.score}"
+                  class="score-edit w-11 py-0.5 text-xs text-center font-mono font-semibold tabular-nums rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+                <button type="button" class="score-inc w-6 h-6 text-xs rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer" title="Puanı artır">+</button>
+              </div>
+
+              <button type="button" class="player-del p-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] transition-colors cursor-pointer shrink-0" title="Oyuncuyu sil">
+                ✕
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderRuleControls() {
+        const sorted = [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+        const opts = `<option value="">Oyuncu seç...</option>` +
+          sorted.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.score})</option>`).join('');
+
+        const prevA = el.rulePlayerA.value;
+        const prevB = el.rulePlayerB.value;
+        el.rulePlayerA.innerHTML = opts;
+        el.rulePlayerB.innerHTML = opts;
+        if (sorted.some(p => p.id === prevA)) el.rulePlayerA.value = prevA;
+        if (sorted.some(p => p.id === prevB)) el.rulePlayerB.value = prevB;
+
+        // Clean up rules pointing to deleted players
+        state.rules = state.rules.filter(r => getPlayerById(r.playerA) && getPlayerById(r.playerB));
+
+        if (state.rules.length === 0) {
+          el.rulesList.innerHTML = '';
+          return;
+        }
+
+        el.rulesList.innerHTML = state.rules.map(r => {
+          const pA = getPlayerById(r.playerA);
+          const pB = getPlayerById(r.playerB);
+          const label = r.type === 'together' ? 'Aynı Takımda' : 'Karşı Takımda';
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <div class="truncate">
+                <span class="font-medium text-[var(--foreground)]">${escapeHtml(pA.name)}</span>
+                <span class="mx-1.5 px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[11px]">${label}</span>
+                <span class="font-medium text-[var(--foreground)]">${escapeHtml(pB.name)}</span>
+              </div>
+              <button type="button" data-rule-id="${r.id}" class="rule-del text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer px-1">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTeams() {
+        // Filter out any player IDs that were deleted or deactivated
+        const validTeams = state.teams
+          .map(team => team.filter(pid => {
+            const p = getPlayerById(pid);
+            return p && p.active;
+          }))
+          .filter(team => team.length > 0);
+
+        if (validTeams.length < 2) {
+          el.balanceSummary.classList.add('hidden');
+          el.pitchCard.classList.add('hidden');
+          el.matchCenterCard.classList.add('hidden');
+          el.teamsContainer.innerHTML = `
+            <div class="md:col-span-2 bg-[var(--card)] border border-dashed border-[var(--border)] rounded-xl p-10 text-center space-y-2">
+              <p class="text-sm font-medium text-[var(--foreground)]">Henüz takım kurulmadı</p>
+              <p class="text-xs text-[var(--muted-foreground)] max-w-md mx-auto">
+                Oyuncularınızı seçin ve yukarıdaki <strong>Eşit Takım Kur</strong> butonuna tıklayarak en dengeli dağılımı oluşturun.
+              </p>
+            </div>`;
+          return;
+        }
+
+        el.balanceSummary.classList.remove('hidden');
+        el.pitchCard.classList.remove('hidden');
+        el.matchCenterCard.classList.remove('hidden');
+
+        // Calculate metrics
+        const teamStats = validTeams.map((teamIds, idx) => {
+          const members = teamIds.map(id => getPlayerById(id));
+          const sum = members.reduce((s, p) => s + p.score, 0);
+          const avg = members.length ? sum / members.length : 0;
+          return { idx, members, sum, avg };
+        });
+
+        const sums = teamStats.map(t => t.sum);
+        const avgs = teamStats.map(t => t.avg);
+        const totalScoreAll = sums.reduce((a, b) => a + b, 0);
+        const maxDiff = Math.max(...sums) - Math.min(...sums);
+        const avgDiff = Math.max(...avgs) - Math.min(...avgs);
+        const maxSum = Math.max(...sums);
+        const balancePct = maxSum > 0 ? Math.max(0, (1 - maxDiff / maxSum) * 100) : 100;
+        lastBalancePct = balancePct;
+
+        el.metricBalancePct.textContent = `%${balancePct.toFixed(1)}`;
+        el.metricBalancePct.style.color = balancePct >= 95 ? 'var(--success)' : (balancePct >= 88 ? 'var(--warning)' : 'var(--error)');
+        el.metricMaxDiff.textContent = `${maxDiff} puan`;
+        el.metricAvgDiff.textContent = `${avgDiff.toFixed(1)}`;
+        el.metricPlayerSplit.textContent = teamStats.map(t => t.members.length).join(' vs ');
+
+        // Rule satisfaction status
+        const teamOf = {};
+        validTeams.forEach((t, idx) => t.forEach(pid => { teamOf[pid] = idx; }));
+        const activeRules = state.rules.filter(r => teamOf[r.playerA] !== undefined && teamOf[r.playerB] !== undefined);
+        if (activeRules.length > 0) {
+          let satisfied = 0;
+          activeRules.forEach(r => {
+            const ok = r.type === 'together' ? teamOf[r.playerA] === teamOf[r.playerB] : teamOf[r.playerA] !== teamOf[r.playerB];
+            if (ok) satisfied++;
+          });
+          el.ruleStatusText.textContent = `Kurallar: ${satisfied}/${activeRules.length} sağlandı`;
+          el.ruleStatusText.style.color = satisfied === activeRules.length ? 'var(--success)' : 'var(--warning)';
+        } else {
+          el.ruleStatusText.textContent = '';
+        }
+
+        // Power bar
+        el.powerBar.innerHTML = teamStats.map((t, i) => {
+          const pct = totalScoreAll > 0 ? (t.sum / totalScoreAll) * 100 : (100 / teamStats.length);
+          const name = state.teamNames[i] || DEFAULT_TEAM_NAMES[i];
+          return `<div class="team-bar-${i % 6} h-full transition-all duration-300" style="width: ${pct.toFixed(2)}%" title="${escapeHtml(name)}: ${t.sum} puan (%${pct.toFixed(1)})"></div>`;
+        }).join('');
+
+        // Render Halı Saha Pitch & Match Center
+        renderPitch(teamStats);
+        renderMatchCenter(teamStats);
+
+        // Team Cards
+        el.teamsContainer.innerHTML = teamStats.map((t, i) => {
+          const name = state.teamNames[i] || DEFAULT_TEAM_NAMES[i];
+          const jersey = JERSEY_PALETTE[(state.teamColors[i] ?? i) % JERSEY_PALETTE.length];
+          const captainId = t.members.length > 0
+            ? [...t.members].sort((a, b) => b.score - a.score)[0].id
+            : null;
+
+          const membersHtml = t.members.map(p => {
+            const isSelectedForSwap = swapSelection && swapSelection.playerId === p.id;
+            const isCaptain = p.id === captainId;
+            const roleTag = p.role && p.role !== 'Genel'
+              ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${escapeHtml(p.role)}</span>`
+              : '';
+            const capTag = isCaptain
+              ? `<span title="Takım Kaptanı (En yüksek puan)" class="text-[11px] font-bold text-[var(--warning)]">★</span>`
+              : '';
+            const miniAvatar = p.photo
+              ? `<img src="${p.photo}" alt="" class="w-6 h-6 rounded-full object-cover shrink-0 border border-[var(--border)]" />`
+              : `<span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono font-bold shrink-0 border border-black/15" style="background-color: ${jersey.fill}; color: ${jersey.text}">${p.jerseyNumber ? p.jerseyNumber : escapeHtml(getInitials(p.name))}</span>`;
+            const jerseyTag = (p.photo && p.jerseyNumber)
+              ? `<span class="text-[11px] font-mono font-semibold text-[var(--muted-foreground)] shrink-0">#${p.jerseyNumber}</span>`
+              : '';
+
+            return `
+              <button type="button"
+                data-team-idx="${i}" data-player-id="${p.id}"
+                class="team-player-row w-full flex items-center justify-between gap-2 px-3 py-2 text-left rounded-lg hover:bg-[var(--background)] transition-colors cursor-pointer ${isSelectedForSwap ? 'swap-selected bg-[var(--background)]' : ''}">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${miniAvatar}
+                  ${jerseyTag}
+                  <span class="text-sm font-medium text-[var(--foreground)] truncate">${escapeHtml(p.name)}</span>
+                  ${capTag}
+                  ${roleTag}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="w-14 h-1.5 rounded-full bg-[var(--background)] overflow-hidden hidden sm:block">
+                    <div class="team-bar-${i % 6} h-full rounded-full" style="width: ${p.score}%"></div>
+                  </div>
+                  <span class="text-xs font-mono font-semibold tabular-nums text-[var(--foreground)] w-7 text-right">${p.score}</span>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col animate-fade-up">
+              <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-3 h-3 rounded-full shrink-0 border border-black/20" style="background-color: ${jersey.fill}"></span>
+                  <input type="text" value="${escapeHtml(name)}" data-team-name-idx="${i}"
+                    class="team-name-input text-sm font-semibold bg-transparent text-[var(--foreground)] focus:outline-none focus:underline min-w-0 w-32 sm:w-40" />
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">${t.sum} puan</div>
+                  <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums">${t.members.length} kişi • Ort. ${t.avg.toFixed(1)}</div>
+                </div>
+              </div>
+              <div class="p-2 space-y-0.5 flex-1">
+                ${membersHtml}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // ============================================================
+      // HALI SAHA PITCH RENDERER & FORMATION LAYOUT
+      // ============================================================
+      const FORMATION_CATALOG = {
+        4: [
+          { key: '1-1-1-1', label: '1-1-1-1 (Dengeli)', rows: [1, 1, 1, 1], hasGk: true },
+          { key: '1-2-1', label: '1-2-1 (Defansif)', rows: [1, 2, 1], hasGk: true },
+          { key: '1-1-2', label: '1-1-2 (Ofansif)', rows: [1, 1, 2], hasGk: true }
+        ],
+        5: [
+          { key: '1-2-1-1', label: '1-2-1-1 (Dengeli)', rows: [1, 2, 1, 1], hasGk: true },
+          { key: '1-1-2-1', label: '1-1-2-1 (Elmas)', rows: [1, 1, 2, 1], hasGk: true },
+          { key: '1-2-2', label: '1-2-2 (Klasik)', rows: [1, 2, 2], hasGk: true },
+          { key: '1-3-1', label: '1-3-1 (Kontra)', rows: [1, 3, 1], hasGk: true }
+        ],
+        6: [
+          { key: '1-2-2-1', label: '1-2-2-1 (Dengeli)', rows: [1, 2, 2, 1], hasGk: true },
+          { key: '1-2-1-2', label: '1-2-1-2 (Çift Forvet)', rows: [1, 2, 1, 2], hasGk: true },
+          { key: '1-3-1-1', label: '1-3-1-1 (Defansif)', rows: [1, 3, 1, 1], hasGk: true },
+          { key: '1-1-3-1', label: '1-1-3-1 (Orta Saha)', rows: [1, 1, 3, 1], hasGk: true },
+          { key: '1-3-2', label: '1-3-2 (Direkt)', rows: [1, 3, 2], hasGk: true }
+        ],
+        7: [
+          { key: '1-2-3-1', label: '1-2-3-1 (Dengeli)', rows: [1, 2, 3, 1], hasGk: true },
+          { key: '1-3-2-1', label: '1-3-2-1 (Sağlam Defans)', rows: [1, 3, 2, 1], hasGk: true },
+          { key: '1-2-2-2', label: '1-2-2-2 (Çift Forvet)', rows: [1, 2, 2, 2], hasGk: true },
+          { key: '1-3-1-2', label: '1-3-1-2 (Kontra)', rows: [1, 3, 1, 2], hasGk: true },
+          { key: '1-2-1-2-1', label: '1-2-1-2-1 (Elmas)', rows: [1, 2, 1, 2, 1], hasGk: true }
+        ],
+        8: [
+          { key: '1-3-3-1', label: '1-3-3-1 (Dengeli)', rows: [1, 3, 3, 1], hasGk: true },
+          { key: '1-3-2-2', label: '1-3-2-2 (Çift Forvet)', rows: [1, 3, 2, 2], hasGk: true },
+          { key: '1-2-3-2', label: '1-2-3-2 (Ofansif)', rows: [1, 2, 3, 2], hasGk: true },
+          { key: '1-2-4-1', label: '1-2-4-1 (Orta Saha)', rows: [1, 2, 4, 1], hasGk: true }
+        ],
+        9: [
+          { key: '1-3-3-2', label: '1-3-3-2 (Dengeli)', rows: [1, 3, 3, 2], hasGk: true },
+          { key: '1-3-4-1', label: '1-3-4-1 (Orta Saha)', rows: [1, 3, 4, 1], hasGk: true },
+          { key: '1-4-3-1', label: '1-4-3-1 (Defansif)', rows: [1, 4, 3, 1], hasGk: true },
+          { key: '1-2-4-2', label: '1-2-4-2 (Ofansif)', rows: [1, 2, 4, 2], hasGk: true }
+        ],
+        10: [
+          { key: '1-4-3-2', label: '1-4-3-2 (Dengeli)', rows: [1, 4, 3, 2], hasGk: true },
+          { key: '1-3-4-2', label: '1-3-4-2 (Orta Saha)', rows: [1, 3, 4, 2], hasGk: true },
+          { key: '1-4-4-1', label: '1-4-4-1 (Defansif)', rows: [1, 4, 4, 1], hasGk: true },
+          { key: '1-3-3-3', label: '1-3-3-3 (Ofansif)', rows: [1, 3, 3, 3], hasGk: true }
+        ],
+        11: [
+          { key: '1-4-4-2', label: '1-4-4-2 (Klasik)', rows: [1, 4, 4, 2], hasGk: true },
+          { key: '1-4-3-3', label: '1-4-3-3 (Hücum)', rows: [1, 4, 3, 3], hasGk: true },
+          { key: '1-4-2-3-1', label: '1-4-2-3-1 (Modern)', rows: [1, 4, 2, 3, 1], hasGk: true },
+          { key: '1-3-5-2', label: '1-3-5-2 (Orta Saha)', rows: [1, 3, 5, 2], hasGk: true },
+          { key: '1-3-4-3', label: '1-3-4-3 (Baskılı)', rows: [1, 3, 4, 3], hasGk: true }
+        ]
+      };
+
+      function getFormationPresets(count) {
+        const list = [{ key: 'auto', label: 'Otomatik (Mevkiye Göre)', rows: null, hasGk: true }];
+        if (FORMATION_CATALOG[count]) {
+          list.push(...FORMATION_CATALOG[count]);
+        } else if (count >= 3) {
+          const out = count - 1;
+          const d = Math.max(1, Math.round(out * 0.4));
+          const f = Math.max(1, Math.round(out * 0.25));
+          const m = Math.max(0, out - d - f);
+          const bal = m > 0 ? [1, d, m, f] : [1, d, f];
+          list.push({ key: bal.join('-'), label: `${bal.join('-')} (Dengeli)`, rows: bal, hasGk: true });
+        }
+        return list;
+      }
+
+      const ROLE_ORDER = { 'Kaleci': 0, 'Defans': 1, 'Orta Saha': 2, 'Genel': 2.5, 'Forvet': 3 };
+
+      function computeTeamPitchPositions(members, isTopHalf, formationKey = 'auto') {
+        const presets = getFormationPresets(members.length);
+        const chosenPreset = formationKey !== 'auto'
+          ? presets.find(pr => pr.key === formationKey && Array.isArray(pr.rows))
+          : null;
+
+        let finalRows = [];
+        let formationLabel = '';
+
+        if (chosenPreset) {
+          // Sort players from back (Kaleci -> Defans) to front (Forvet) so roles align with formation lines
+          const ordered = [...members].sort((a, b) => {
+            const rA = ROLE_ORDER[a.role] ?? 2.5;
+            const rB = ROLE_ORDER[b.role] ?? 2.5;
+            if (rA !== rB) return rA - rB;
+            return b.score - a.score;
+          });
+
+          let cursor = 0;
+          chosenPreset.rows.forEach((cnt, rIdx) => {
+            const slice = ordered.slice(cursor, cursor + cnt);
+            cursor += cnt;
+            if (slice.length > 0) {
+              finalRows.push({
+                players: slice,
+                type: (chosenPreset.hasGk && rIdx === 0) ? 'gk' : 'field'
+              });
+            }
+          });
+          formationLabel = chosenPreset.key;
+        } else {
+          const gk = [];
+          const def = [];
+          const mid = [];
+          const fwd = [];
+          const general = [];
+
+          members.forEach(p => {
+            if (p.role === 'Kaleci' && gk.length === 0) gk.push(p);
+            else if (p.role === 'Kaleci' || p.role === 'Defans') def.push(p);
+            else if (p.role === 'Orta Saha') mid.push(p);
+            else if (p.role === 'Forvet') fwd.push(p);
+            else general.push(p);
+          });
+
+          // Distribute 'Genel' players across def, mid, fwd for a balanced tactical shape
+          general.forEach(p => {
+            const buckets = [
+              { arr: def, weight: def.length * 1.0 },
+              { arr: mid, weight: mid.length * 0.95 },
+              { arr: fwd, weight: fwd.length * 1.15 }
+            ];
+            buckets.sort((a, b) => a.weight - b.weight);
+            buckets[0].arr.push(p);
+          });
+
+          const rows = [];
+          if (gk.length > 0) rows.push({ players: gk, type: 'gk' });
+          if (def.length > 0) rows.push({ players: def, type: 'field' });
+          if (mid.length > 0) rows.push({ players: mid, type: 'field' });
+          if (fwd.length > 0) rows.push({ players: fwd, type: 'field' });
+
+          rows.forEach(r => {
+            if (r.type === 'field' && r.players.length > 4) {
+              const half = Math.ceil(r.players.length / 2);
+              finalRows.push({ players: r.players.slice(0, half), type: 'field' });
+              finalRows.push({ players: r.players.slice(half), type: 'field' });
+            } else {
+              finalRows.push(r);
+            }
+          });
+          formationLabel = finalRows.map(r => r.players.length).join('-');
+        }
+
+        const coords = {};
+        const hasGk = finalRows.length > 0 && finalRows[0].type === 'gk';
+        const fieldRows = hasGk ? finalRows.slice(1) : finalRows;
+
+        // Place Goalkeeper
+        if (hasGk) {
+          coords[finalRows[0].players[0].id] = {
+            x: 300,
+            y: isTopHalf ? 94 : 746
+          };
+        }
+
+        // Y-span for field players in each half
+        const yStart = isTopHalf ? (hasGk ? 174 : 124) : (hasGk ? 666 : 716);
+        const yEnd = isTopHalf ? 364 : 476;
+
+        fieldRows.forEach((row, rIdx) => {
+          const t = fieldRows.length === 1 ? 0.5 : rIdx / (fieldRows.length - 1);
+          const baseY = yStart + (yEnd - yStart) * t;
+          const count = row.players.length;
+          const xMin = count === 1 ? 300 : (count === 2 ? 190 : (count >= 5 ? 78 : 105));
+          const xMax = count === 1 ? 300 : (count === 2 ? 410 : (count >= 5 ? 522 : 495));
+
+          row.players.forEach((p, i) => {
+            const frac = count === 1 ? 0.5 : i / (count - 1);
+            const x = xMin + (xMax - xMin) * frac;
+            // Subtle tactical wing arc when 3+ players share a row
+            const edgeDist = Math.abs(frac - 0.5) * 2; // 0 center, 1 wing
+            const arcOffset = count >= 3 ? (isTopHalf ? 10 : -10) * edgeDist : 0;
+            coords[p.id] = {
+              x: Math.round(x),
+              y: Math.round(baseY + arcOffset)
+            };
+          });
+        });
+
+        return { coords, label: formationLabel };
+      }
+
+      function populateFormationSelect(selectEl, count, currentKey) {
+        const presets = getFormationPresets(count);
+        const validKey = presets.some(pr => pr.key === currentKey) ? currentKey : 'auto';
+        selectEl.innerHTML = presets.map(pr =>
+          `<option value="${pr.key}" ${pr.key === validKey ? 'selected' : ''}>${escapeHtml(pr.label)}</option>`
+        ).join('');
+        return validKey;
+      }
+
+      function renderPitch(teamStats) {
+        if (!teamStats || teamStats.length < 2) return;
+
+        // Matchup selector for 3+ teams
+        if (teamStats.length > 2) {
+          el.pitchMatchupSelect.classList.remove('hidden');
+          const pairs = [];
+          for (let a = 0; a < teamStats.length; a++) {
+            for (let b = a + 1; b < teamStats.length; b++) {
+              pairs.push([a, b]);
+            }
+          }
+          if (pitchMatchup[0] >= teamStats.length || pitchMatchup[1] >= teamStats.length || pitchMatchup[0] === pitchMatchup[1]) {
+            pitchMatchup = [0, 1];
+          }
+          const currentKey = `${pitchMatchup[0]}-${pitchMatchup[1]}`;
+          el.pitchMatchupSelect.innerHTML = pairs.map(([a, b]) => {
+            const nameA = state.teamNames[a] || DEFAULT_TEAM_NAMES[a];
+            const nameB = state.teamNames[b] || DEFAULT_TEAM_NAMES[b];
+            const val = `${a}-${b}`;
+            return `<option value="${val}" ${val === currentKey ? 'selected' : ''}>${escapeHtml(nameA)} vs ${escapeHtml(nameB)}</option>`;
+          }).join('');
+        } else {
+          el.pitchMatchupSelect.classList.add('hidden');
+          pitchMatchup = [0, 1];
+        }
+
+        const idxA = pitchMatchup[0];
+        const idxB = pitchMatchup[1];
+        const teamA = teamStats[idxA];
+        const teamB = teamStats[idxB];
+        if (!teamA || !teamB) return;
+
+        const nameA = state.teamNames[idxA] || DEFAULT_TEAM_NAMES[idxA];
+        const nameB = state.teamNames[idxB] || DEFAULT_TEAM_NAMES[idxB];
+        const colorA = JERSEY_PALETTE[(state.teamColors[idxA] ?? idxA) % JERSEY_PALETTE.length];
+        const colorB = JERSEY_PALETTE[(state.teamColors[idxB] ?? idxB) % JERSEY_PALETTE.length];
+
+        // Update jersey color picker buttons & formation selectors
+        el.swatchTeamA.style.backgroundColor = colorA.fill;
+        el.labelColorTeamA.textContent = nameA;
+        el.swatchTeamB.style.backgroundColor = colorB.fill;
+        el.labelColorTeamB.textContent = nameB;
+
+        el.formSwatchA.style.backgroundColor = colorA.fill;
+        el.formLabelA.textContent = nameA;
+        el.formSwatchB.style.backgroundColor = colorB.fill;
+        el.formLabelB.textContent = nameB;
+
+        const formKeyA = populateFormationSelect(el.formationSelectA, teamA.members.length, state.teamFormations[idxA] || 'auto');
+        const formKeyB = populateFormationSelect(el.formationSelectB, teamB.members.length, state.teamFormations[idxB] || 'auto');
+
+        const layoutA = computeTeamPitchPositions(teamA.members, true, formKeyA);
+        const layoutB = computeTeamPitchPositions(teamB.members, false, formKeyB);
+        const posA = layoutA.coords;
+        const posB = layoutB.coords;
+
+        const capA = teamA.members.length > 0 ? [...teamA.members].sort((a, b) => b.score - a.score)[0].id : null;
+        const capB = teamB.members.length > 0 ? [...teamB.members].sort((a, b) => b.score - a.score)[0].id : null;
+
+        // Alternating grass stripes (10 bands inside y=54..786)
+        const stripeHeight = 732 / 10;
+        let stripesSvg = '';
+        for (let i = 0; i < 10; i++) {
+          const fill = i % 2 === 0 ? '#2e7d36' : '#276f2f';
+          stripesSvg += `<rect x="30" y="${(54 + i * stripeHeight).toFixed(1)}" width="540" height="${(stripeHeight + 0.5).toFixed(1)}" fill="${fill}" />`;
+        }
+
+        const clipDefs = [];
+
+        function renderPlayerToken(p, teamIdx, defaultPos, jersey, isCaptain) {
+          const pos = state.pitchPositions[p.id] || defaultPos;
+          const isSwap = swapSelection && swapSelection.playerId === p.id;
+          const isGk = p.role === 'Kaleci';
+          const shortName = p.name.length > 12 ? p.name.slice(0, 11) + '…' : p.name;
+          const displayLabel = isCaptain ? `★ ${shortName}` : shortName;
+          const pillWidth = Math.max(60, displayLabel.length * 7.2 + 16);
+          const strokeColor = isSwap ? '#facc15' : (isGk ? '#fde047' : jersey.stroke);
+          const strokeWidth = isSwap ? 4 : (isGk ? 3 : 2.5);
+
+          let circleContent = '';
+          if (p.photo) {
+            const clipId = `clip_${p.id}`;
+            clipDefs.push(`<clipPath id="${clipId}"><circle cx="0" cy="0" r="20" /></clipPath>`);
+            const jerseyCorner = p.jerseyNumber ? `
+              <circle cx="16" cy="-15" r="10.5" fill="${jersey.fill}" stroke="${jersey.stroke}" stroke-width="1.5" />
+              <text x="16" y="-11" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
+                font-size="10" font-weight="800" fill="${jersey.text}">${p.jerseyNumber}</text>
+            ` : '';
+            circleContent = `
+              <circle cx="0" cy="0" r="20" fill="${jersey.fill}" />
+              <image href="${p.photo}" x="-20" y="-20" width="40" height="40" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})" />
+              <circle cx="0" cy="0" r="20" fill="none" stroke="${jersey.fill}" stroke-width="3.5" />
+              <circle cx="0" cy="0" r="21.5" fill="none" stroke="${strokeColor}" stroke-width="${isSwap ? 3 : 1.5}" />
+              ${jerseyCorner}
+            `;
+          } else if (p.jerseyNumber) {
+            circleContent = `
+              <circle cx="0" cy="0" r="20" fill="${jersey.fill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />
+              <text x="0" y="6" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
+                font-size="16" font-weight="800" fill="${jersey.text}">${p.jerseyNumber}</text>
+            `;
+          } else {
+            circleContent = `
+              <circle cx="0" cy="0" r="20" fill="${jersey.fill}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />
+              <text x="0" y="5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
+                font-size="13" font-weight="700" fill="${jersey.text}">${escapeHtml(getInitials(p.name))}</text>
+            `;
+          }
+
+          return `
+            <g class="pitch-player" data-team-idx="${teamIdx}" data-player-id="${p.id}"
+               transform="translate(${pos.x}, ${pos.y})" style="cursor: grab;">
+              ${isSwap ? `<circle cx="0" cy="0" r="27" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 3" />` : ''}
+              <circle cx="0" cy="3" r="21" fill="rgba(0,0,0,0.34)" />
+              ${circleContent}
+              <rect x="${(-pillWidth / 2).toFixed(1)}" y="24" width="${pillWidth.toFixed(1)}" height="20" rx="10"
+                fill="rgba(15, 23, 42, 0.88)" stroke="rgba(255,255,255,0.18)" stroke-width="1" />
+              <text x="0" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif"
+                font-size="12" font-weight="600" fill="${isCaptain ? '#fde047' : '#ffffff'}">${escapeHtml(displayLabel)}</text>
+            </g>
+          `;
+        }
+
+        const playersSvgA = teamA.members.map(p => renderPlayerToken(p, idxA, posA[p.id], colorA, p.id === capA)).join('');
+        const playersSvgB = teamB.members.map(p => renderPlayerToken(p, idxB, posB[p.id], colorB, p.id === capB)).join('');
+
+        el.pitchSvg.innerHTML = `
+          <defs>
+            <pattern id="goalNet" width="8" height="8" patternUnits="userSpaceOnUse">
+              <path d="M 8 0 L 0 0 0 8" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1" />
+            </pattern>
+            ${clipDefs.join('')}
+          </defs>
+
+          <!-- Outer Turf Apron -->
+          <rect x="0" y="0" width="600" height="840" rx="16" fill="#1d5624" />
+
+          <!-- Mowed Grass Stripes -->
+          ${stripesSvg}
+
+          <!-- Top & Bottom Goals with Net -->
+          <rect x="242" y="30" width="116" height="24" fill="url(#goalNet)" stroke="#ffffff" stroke-width="2.5" rx="3" />
+          <rect x="242" y="786" width="116" height="24" fill="url(#goalNet)" stroke="#ffffff" stroke-width="2.5" rx="3" />
+
+          <!-- Pitch Markings -->
+          <g fill="none" stroke="#ffffff" stroke-opacity="0.86" stroke-width="2.5">
+            <!-- Outer boundary -->
+            <rect x="30" y="54" width="540" height="732" />
+            <!-- Halfway line & center circle -->
+            <line x1="30" y1="420" x2="570" y2="420" />
+            <circle cx="300" cy="420" r="66" />
+            <circle cx="300" cy="420" r="4" fill="#ffffff" />
+
+            <!-- Top penalty & 6-yard boxes -->
+            <rect x="160" y="54" width="280" height="114" />
+            <rect x="232" y="54" width="136" height="44" />
+            <path d="M 244 168 A 60 60 0 0 0 356 168" />
+            <circle cx="300" cy="134" r="3" fill="#ffffff" />
+
+            <!-- Bottom penalty & 6-yard boxes -->
+            <rect x="160" y="672" width="280" height="114" />
+            <rect x="232" y="742" width="136" height="44" />
+            <path d="M 244 672 A 60 60 0 0 1 356 672" />
+            <circle cx="300" cy="706" r="3" fill="#ffffff" />
+
+            <!-- Corner arcs -->
+            <path d="M 30 70 A 16 16 0 0 0 46 54" />
+            <path d="M 554 54 A 16 16 0 0 0 570 70" />
+            <path d="M 30 770 A 16 16 0 0 1 46 786" />
+            <path d="M 554 786 A 16 16 0 0 1 570 770" />
+          </g>
+
+          <!-- Top Team Banner -->
+          <g transform="translate(30, 12)">
+            <circle cx="10" cy="14" r="7" fill="${colorA.fill}" stroke="${colorA.stroke}" stroke-width="1.5" />
+            <text x="24" y="19" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#ffffff">
+              ${escapeHtml(nameA)}
+            </text>
+          </g>
+          <text x="570" y="31" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="rgba(255,255,255,0.88)">
+            ${escapeHtml(layoutA.label)} • ${teamA.members.length} oyuncu
+          </text>
+
+          <!-- Bottom Team Banner -->
+          <g transform="translate(30, 804)">
+            <circle cx="10" cy="14" r="7" fill="${colorB.fill}" stroke="${colorB.stroke}" stroke-width="1.5" />
+            <text x="24" y="19" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#ffffff">
+              ${escapeHtml(nameB)}
+            </text>
+          </g>
+          <text x="570" y="823" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="rgba(255,255,255,0.88)">
+            ${escapeHtml(layoutB.label)} • ${teamB.members.length} oyuncu
+          </text>
+
+          <!-- Players Layer -->
+          <g id="pitchPlayersLayer">
+            ${playersSvgA}
+            ${playersSvgB}
+          </g>
+        `;
+      }
+
+      // ============================================================
+      // SOCIAL MEDIA POSTER GENERATOR (STORY 9:16, POST 4:5, PITCH)
+      // ============================================================
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function renderSocialPosterBlob(format) {
+        return new Promise((resolve, reject) => {
+          const svgEl = el.pitchSvg;
+          if (!svgEl || !svgEl.innerHTML.trim()) {
+            reject(new Error('Önce takım kurmalısınız.'));
+            return;
+          }
+
+          const serializer = new XMLSerializer();
+          const svgStr = serializer.serializeToString(svgEl);
+          const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              const title = (state.matchTitle || 'Halı Saha Maçı').trim();
+              const timeStr = (state.matchTime || '').trim();
+              const idxA = pitchMatchup[0];
+              const idxB = pitchMatchup[1];
+              const nameA = state.teamNames[idxA] || DEFAULT_TEAM_NAMES[idxA];
+              const nameB = state.teamNames[idxB] || DEFAULT_TEAM_NAMES[idxB];
+              const colorA = JERSEY_PALETTE[(state.teamColors[idxA] ?? idxA) % JERSEY_PALETTE.length];
+              const colorB = JERSEY_PALETTE[(state.teamColors[idxB] ?? idxB) % JERSEY_PALETTE.length];
+              const membersA = (state.teams[idxA] || []).map(getPlayerById).filter(p => p && p.active);
+              const membersB = (state.teams[idxB] || []).map(getPlayerById).filter(p => p && p.active);
+              const sumA = membersA.reduce((s, p) => s + p.score, 0);
+              const sumB = membersB.reduce((s, p) => s + p.score, 0);
+
+              if (format === 'pitch') {
+                canvas.width = 1200;
+                canvas.height = 1680;
+                ctx.drawImage(img, 0, 0, 1200, 1680);
+              } else {
+                const isStory = format === 'story';
+                const W = 1080;
+                const H = isStory ? 1920 : 1350;
+                canvas.width = W;
+                canvas.height = H;
+
+                // Clean dark stadium backdrop
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#0b1320');
+                bg.addColorStop(0.5, '#111c2d');
+                bg.addColorStop(1, '#09111c');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Header block
+                const headerTop = isStory ? 105 : 44;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `800 ${isStory ? 48 : 38}px system-ui, -apple-system, sans-serif`;
+                ctx.fillText(title, W / 2, headerTop + 44);
+
+                const subParts = [];
+                if (timeStr) subParts.push(timeStr);
+                subParts.push(`${membersA.length}v${membersB.length}`);
+                subParts.push(`%${lastBalancePct.toFixed(1)} Denge`);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `600 ${isStory ? 26 : 22}px system-ui, -apple-system, sans-serif`;
+                ctx.fillText(subParts.join('  •  '), W / 2, headerTop + (isStory ? 90 : 80));
+
+                // Draw Pitch centered
+                const pitchH = isStory ? 1316 : 1020;
+                const pitchW = Math.round(pitchH * (600 / 840));
+                const pitchX = Math.round((W - pitchW) / 2);
+                const pitchY = isStory ? 255 : 152;
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.45)';
+                ctx.shadowBlur = 32;
+                ctx.shadowOffsetY = 12;
+                drawRoundedRect(ctx, pitchX, pitchY, pitchW, pitchH, 24);
+                ctx.fillStyle = '#1d5624';
+                ctx.fill();
+                ctx.restore();
+
+                ctx.drawImage(img, pitchX, pitchY, pitchW, pitchH);
+
+                // Footer Scoreboard Bar
+                const footY = pitchY + pitchH + (isStory ? 44 : 26);
+                const footH = isStory ? 118 : 96;
+                const footW = pitchW;
+                drawRoundedRect(ctx, pitchX, footY, footW, footH, 20);
+                ctx.fillStyle = 'rgba(255,255,255,0.06)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const midY = footY + footH / 2;
+
+                // Left team summary
+                ctx.beginPath();
+                ctx.arc(pitchX + 44, midY, 14, 0, Math.PI * 2);
+                ctx.fillStyle = colorA.fill;
+                ctx.fill();
+                ctx.strokeStyle = colorA.stroke;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 ${isStory ? 28 : 24}px system-ui, -apple-system, sans-serif`;
+                ctx.fillText(nameA, pitchX + 72, midY - 6);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `600 ${isStory ? 21 : 18}px system-ui, -apple-system, sans-serif`;
+                ctx.fillText(`${membersA.length} oyuncu`, pitchX + 72, midY + 24);
+
+                // VS badge center
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#64748b';
+                ctx.font = `800 ${isStory ? 24 : 20}px system-ui, -apple-system, sans-serif`;
+                ctx.fillText('VS', W / 2, midY + 8);
+
+                // Right team summary
+                ctx.beginPath();
+                ctx.arc(pitchX + footW - 44, midY, 14, 0, Math.PI * 2);
+                ctx.fillStyle = colorB.fill;
+                ctx.fill();
+                ctx.strokeStyle = colorB.stroke;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 ${isStory ? 28 : 24}px system-ui, -apple-system, sans-serif`;
+                ctx.fillText(nameB, pitchX + footW - 72, midY - 6);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `600 ${isStory ? 21 : 18}px system-ui, -apple-system, sans-serif`;
+                ctx.fillText(`${membersB.length} oyuncu`, pitchX + footW - 72, midY + 24);
+
+                if (isStory) {
+                  ctx.textAlign = 'center';
+                  ctx.fillStyle = 'rgba(148,163,184,0.55)';
+                  ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+                  ctx.fillText('Eşit Takım Kurucu ile oluşturuldu', W / 2, H - 72);
+                }
+              }
+
+              URL.revokeObjectURL(url);
+              canvas.toBlob((blob) => {
+                if (blob) resolve(blob);
+                else reject(new Error('PNG oluşturulamadı.'));
+              }, 'image/png');
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Görsel işlenirken hata oluştu.'));
+          };
+          img.src = url;
+        });
+      }
+
+      function buildSocialCaption() {
+        const title = (state.matchTitle || 'Halı Saha Maçı').trim();
+        const timeStr = (state.matchTime || '').trim();
+        const header = timeStr ? `⚽ ${title} | ${timeStr}` : `⚽ ${title}`;
+        const lines = [header, `⚖️ Denge Skoru: %${lastBalancePct.toFixed(1)}`, ''];
+
+        state.teams.forEach((teamIds, i) => {
+          const members = teamIds.map(getPlayerById).filter(p => p && p.active);
+          if (members.length === 0) return;
+          const sum = members.reduce((s, p) => s + p.score, 0);
+          const avg = (sum / members.length).toFixed(1);
+          const capId = [...members].sort((a, b) => b.score - a.score)[0].id;
+          const name = state.teamNames[i] || DEFAULT_TEAM_NAMES[i];
+          lines.push(`🏟️ ${name} (${sum} puan • Ort. ${avg})`);
+          members.forEach(p => {
+            const star = p.id === capId ? ' ★' : '';
+            const roleTxt = p.role && p.role !== 'Genel' ? ` (${p.role})` : '';
+            lines.push(`• ${p.name}${star}${roleTxt}`);
+          });
+          lines.push('');
+        });
+
+        lines.push('#halısaha #maçkadrosu #takımkurucu');
+        return lines.join('\n').trim();
+      }
+
+      function copySocialCaption() {
+        const text = buildSocialCaption();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('Sosyal medya açıklaması panoya kopyalandı!'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      async function downloadPitchPng() {
+        const format = el.socialFormatSelect.value;
+        try {
+          const blob = await renderSocialPosterBlob(format);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = format === 'story'
+            ? 'hali-saha-story.png'
+            : (format === 'post' ? 'hali-saha-gonderi.png' : 'hali-saha-kadro.png');
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Görsel PNG olarak indirildi!');
+        } catch (err) {
+          showToast(err.message || 'Görsel indirilemedi.');
+        }
+      }
+
+      async function shareSocialPoster() {
+        const format = el.socialFormatSelect.value;
+        try {
+          const blob = await renderSocialPosterBlob(format);
+          const fileName = format === 'story' ? 'hali-saha-story.png' : 'hali-saha-kadro.png';
+          const file = new File([blob], fileName, { type: 'image/png' });
+          const caption = buildSocialCaption();
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: state.matchTitle || 'Halı Saha Kadrosu',
+              text: caption,
+              files: [file]
+            });
+            showToast('Paylaşım penceresi açıldı!');
+          } else {
+            // Desktop fallback: download PNG + copy caption
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            copySocialCaption();
+            showToast('Görsel indirildi ve açıklama kopyalandı — sosyal medyada paylaşabilirsin!');
+          }
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            showToast('Paylaşım başlatılamadı, PNG İndir butonunu kullanabilirsin.');
+          }
+        }
+      }
+
+      function renderAll() {
+        el.teamCountSelect.value = String(state.teamCount);
+        el.optBalanceRoles.checked = state.balanceRoles;
+        el.inputMatchTitle.value = state.matchTitle || '';
+        el.inputMatchTime.value = state.matchTime || '';
+        renderRoster();
+        renderRuleControls();
+        renderTeams();
+      }
+
+      // ============================================================
+      // BULK PARSING & EXPORT
+      // ============================================================
+      function parseBulkText(text) {
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const imported = [];
+
+        for (const line of lines) {
+          // Support comma, semicolon, tab, or dash separators
+          let parts = line.split(/[,;\t]/).map(s => s.trim()).filter(Boolean);
+
+          // If single part, try splitting "Ahmet - 85" or "Ahmet 85 Kaleci"
+          if (parts.length === 1) {
+            const match = line.match(/^(.+?)(?:\s*[-:]\s*|\s+)(\d{1,3})(?:\s+(.*))?$/);
+            if (match) {
+              parts = [match[1].trim(), match[2].trim()];
+              if (match[3]) parts.push(match[3].trim());
+            }
+          }
+
+          const name = parts[0];
+          if (!name) continue;
+          const score = parts[1] !== undefined ? clampScore(parts[1]) : 70;
+          let role = 'Genel';
+          if (parts[2]) {
+            const rawRole = parts[2].toLowerCase();
+            if (rawRole.includes('kal')) role = 'Kaleci';
+            else if (rawRole.includes('def')) role = 'Defans';
+            else if (rawRole.includes('ort')) role = 'Orta Saha';
+            else if (rawRole.includes('for') || rawRole.includes('hüc')) role = 'Forvet';
+          }
+
+          imported.push({ id: uid(), name, score, role, active: true });
+        }
+        return imported;
+      }
+
+      function applyBulkImport(replace) {
+        const text = el.bulkTextarea.value.trim();
+        if (!text) {
+          showToast('Lütfen en az bir oyuncu girin.');
+          return;
+        }
+        const imported = parseBulkText(text);
+        if (imported.length === 0) {
+          showToast('Geçerli oyuncu satırı bulunamadı.');
+          return;
+        }
+        if (replace) {
+          state.players = imported;
+          state.rules = [];
+          state.teams = [];
+        } else {
+          state.players.push(...imported);
+        }
+        saveState();
+        renderAll();
+        closeImportModal();
+        showToast(`${imported.length} oyuncu başarıyla yüklendi.`);
+      }
+
+      function openImportModal() {
+        el.importModal.classList.remove('hidden');
+        el.importModal.classList.add('flex');
+        el.bulkTextarea.focus();
+      }
+
+      function closeImportModal() {
+        el.importModal.classList.add('hidden');
+        el.importModal.classList.remove('flex');
+      }
+
+      function computeFeeSummary() {
+        const activePlayers = state.players.filter(p => p.active);
+        const payers = state.gkFree
+          ? activePlayers.filter(p => p.role !== 'Kaleci')
+          : activePlayers;
+        const total = Math.max(0, Number(state.totalFee) || 0);
+        const perPerson = payers.length > 0 && total > 0 ? Math.ceil(total / payers.length) : 0;
+        return { activePlayers, payers, total, perPerson };
+      }
+
+      function copyTeamsForShare() {
+        if (!state.teams || state.teams.length < 2) return;
+        const title = (state.matchTitle || 'EŞİT TAKIM KADROLARI').trim();
+        const timeStr = (state.matchTime || '').trim();
+        const lines = [timeStr ? `⚽ ${title} (${timeStr})` : `⚽ ${title}`, ''];
+        state.teams.forEach((teamIds, i) => {
+          const members = teamIds.map(id => getPlayerById(id)).filter(Boolean);
+          if (members.length === 0) return;
+          const sum = members.reduce((s, p) => s + p.score, 0);
+          const avg = (sum / members.length).toFixed(1);
+          const name = state.teamNames[i] || DEFAULT_TEAM_NAMES[i];
+          lines.push(`*${name}* (${members.length} kişi | Toplam: ${sum} | Ort: ${avg})`);
+          members.forEach((p, idx) => {
+            const roleTxt = p.role && p.role !== 'Genel' ? ` [${p.role}]` : '';
+            lines.push(`  ${idx + 1}. ${p.name}${roleTxt} (${p.score})`);
+          });
+          lines.push('');
+        });
+
+        const fee = computeFeeSummary();
+        if (fee.perPerson > 0) {
+          const note = state.gkFree ? ' (Kaleciler ücretsiz)' : '';
+          lines.push(`💰 Saha Ücreti: Kişi başı *${fee.perPerson} ₺*${note}`);
+        }
+
+        const output = lines.join('\n').trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(output)
+            .then(() => showToast('Kadro metni panoya kopyalandı!'))
+            .catch(() => fallbackCopy(output));
+        } else {
+          fallbackCopy(output);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Kadro metni panoya kopyalandı!');
+      }
+
+      function exportJsonBackup() {
+        const d = new Date().toISOString().slice(0, 10);
+        const blob = new Blob([JSON.stringify(state, null, 2)], {
+          type: 'application/json'
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `takim-kurucu-yedek-${d}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Tam yedek (JSON) indirildi!');
+      }
+
+      function exportEmbeddedHtml() {
+        try {
+          const safeJson = JSON.stringify(state).replace(/<\/script/gi, '<\\/script');
+          const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const markerRe = /\/\*__EMBEDDED_BACKUP_START__\*\/[\s\S]*?\/\*__EMBEDDED_BACKUP_END__\*\//;
+          if (!markerRe.test(rawHtml)) {
+            showToast('Verili HTML oluşturulamadı, JSON yedeklemesini kullanabilirsin.');
+            return;
+          }
+          const embeddedHtml = rawHtml.replace(
+            markerRe,
+            `/*__EMBEDDED_BACKUP_START__*/${safeJson}/*__EMBEDDED_BACKUP_END__*/`
+          );
+          const d = new Date().toISOString().slice(0, 10);
+          const blob = new Blob([embeddedHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `takim-kurucu-kayitli-${d}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Tüm verilerin içine gömülü olduğu HTML indirildi!');
+        } catch (err) {
+          showToast('Verili HTML oluşturulurken hata oluştu.');
+        }
+      }
+
+      // Mobile Tab Switching
+      function switchMobileTab(tab) {
+        if (tab === 'roster') {
+          el.panelRoster.classList.remove('hidden');
+          el.panelTeams.classList.add('hidden');
+          el.mobileTabRoster.className = 'flex-1 py-2 text-xs font-medium rounded-md transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]';
+          el.mobileTabTeams.className = 'flex-1 py-2 text-xs font-medium rounded-md transition-colors text-[var(--muted-foreground)]';
+        } else {
+          el.panelRoster.classList.add('hidden');
+          el.panelTeams.classList.remove('hidden');
+          el.mobileTabTeams.className = 'flex-1 py-2 text-xs font-medium rounded-md transition-colors bg-[var(--primary)] text-[var(--primary-foreground)]';
+          el.mobileTabRoster.className = 'flex-1 py-2 text-xs font-medium rounded-md transition-colors text-[var(--muted-foreground)]';
+        }
+      }
+
+      // ============================================================
+      // EVENT LISTENERS
+      // ============================================================
+      el.inputScoreRange.addEventListener('input', () => {
+        el.inputScoreNum.value = el.inputScoreRange.value;
+      });
+      el.inputScoreNum.addEventListener('input', () => {
+        el.inputScoreRange.value = clampScore(el.inputScoreNum.value);
+      });
+
+      // New Player Photo Picker
+      el.inputPhoto.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          pendingNewPhoto = await processAvatarFile(file);
+          el.inputPhotoPreview.src = pendingNewPhoto;
+          el.inputPhotoPreview.classList.remove('hidden');
+          el.inputPhotoPlaceholder.classList.add('hidden');
+        } catch (err) {
+          showToast(err.message || 'Fotoğraf yüklenemedi.');
+        }
+        e.target.value = '';
+      });
+
+      el.rowPhotoInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        const targetId = photoUploadTargetId;
+        photoUploadTargetId = null;
+        e.target.value = '';
+        if (!file || !targetId) return;
+        const player = getPlayerById(targetId);
+        if (!player) return;
+        try {
+          player.photo = await processAvatarFile(file);
+          saveState();
+          renderRoster();
+          renderTeams();
+          showToast(`${player.name} için fotoğraf güncellendi.`);
+        } catch (err) {
+          showToast(err.message || 'Fotoğraf yüklenemedi.');
+        }
+      });
+
+      el.addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = el.inputName.value.trim();
+        if (!name) return;
+        const score = clampScore(el.inputScoreNum.value);
+        const role = el.inputRole.value;
+        const jerseyNumber = parseJersey(el.inputJersey.value);
+        state.players.unshift({ id: uid(), name, score, role, jerseyNumber, active: true, photo: pendingNewPhoto });
+        pendingNewPhoto = null;
+        el.inputPhotoPreview.src = '';
+        el.inputPhotoPreview.classList.add('hidden');
+        el.inputPhotoPlaceholder.classList.remove('hidden');
+        el.inputName.value = '';
+        el.inputJersey.value = '';
+        el.inputName.focus();
+        saveState();
+        renderRoster();
+        renderRuleControls();
+        showToast(`${name} (${score}) kadroya eklendi.`);
+      });
+
+      // Delegated events on Player List
+      el.playerList.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-id]');
+        if (!row) return;
+        const pid = row.getAttribute('data-id');
+        const player = getPlayerById(pid);
+        if (!player) return;
+
+        if (e.target.closest('.player-photo-btn')) {
+          photoUploadTargetId = pid;
+          el.rowPhotoInput.click();
+          return;
+        }
+        if (e.target.classList.contains('player-del')) {
+          state.players = state.players.filter(p => p.id !== pid);
+          saveState();
+          renderAll();
+          return;
+        }
+        if (e.target.classList.contains('score-inc')) {
+          player.score = clampScore(player.score + 1);
+          saveState();
+          renderRoster();
+          renderTeams();
+          return;
+        }
+        if (e.target.classList.contains('score-dec')) {
+          player.score = clampScore(player.score - 1);
+          saveState();
+          renderRoster();
+          renderTeams();
+          return;
+        }
+      });
+
+      el.playerList.addEventListener('change', (e) => {
+        const row = e.target.closest('[data-id]');
+        if (!row) return;
+        const pid = row.getAttribute('data-id');
+        const player = getPlayerById(pid);
+        if (!player) return;
+
+        if (e.target.classList.contains('player-toggle')) {
+          player.active = e.target.checked;
+          saveState();
+          renderRoster();
+          renderTeams();
+        } else if (e.target.classList.contains('jersey-edit')) {
+          player.jerseyNumber = parseJersey(e.target.value);
+          e.target.value = player.jerseyNumber ?? '';
+          saveState();
+          renderTeams();
+        } else if (e.target.classList.contains('score-edit')) {
+          player.score = clampScore(e.target.value);
+          e.target.value = player.score;
+          saveState();
+          renderRoster();
+          renderTeams();
+        }
+      });
+
+      el.searchPlayer.addEventListener('input', renderRoster);
+      el.sortPlayers.addEventListener('change', renderRoster);
+
+      el.btnSelectAll.addEventListener('click', () => {
+        state.players.forEach(p => { p.active = true; });
+        saveState();
+        renderRoster();
+      });
+
+      el.btnSelectNone.addEventListener('click', () => {
+        state.players.forEach(p => { p.active = false; });
+        state.teams = [];
+        saveState();
+        renderAll();
+      });
+
+      el.btnClearRoster.addEventListener('click', async () => {
+        if (state.players.length === 0) return;
+        await createAutoSnapshot('Sıfırlama Öncesi Otomatik Yedek', true);
+        state.players = [];
+        state.rules = [];
+        state.teams = [];
+        saveState();
+        renderAll();
+        showToast('Oyuncu havuzu sıfırlandı (eski kadro Yedekleme Merkezine kaydedildi).');
+      });
+
+      el.btnRandomPick.addEventListener('click', () => {
+        const n = Math.max(2, Math.min(state.players.length, Number(el.randomPickCount.value) || 10));
+        if (state.players.length === 0) return;
+        const shuffled = [...state.players].sort(() => Math.random() - 0.5);
+        const chosenIds = new Set(shuffled.slice(0, n).map(p => p.id));
+        state.players.forEach(p => { p.active = chosenIds.has(p.id); });
+        saveState();
+        renderRoster();
+        showToast(`Havuzdan rastgele ${chosenIds.size} oyuncu seçildi.`);
+      });
+
+      // Rules
+      el.btnAddRule.addEventListener('click', () => {
+        const a = el.rulePlayerA.value;
+        const b = el.rulePlayerB.value;
+        const type = el.ruleType.value;
+        if (!a || !b || a === b) {
+          showToast('Lütfen iki farklı oyuncu seçin.');
+          return;
+        }
+        const exists = state.rules.some(r =>
+          (r.playerA === a && r.playerB === b) || (r.playerA === b && r.playerB === a)
+        );
+        if (exists) {
+          showToast('Bu iki oyuncu arasında zaten bir kural var.');
+          return;
+        }
+        state.rules.push({ id: uid(), playerA: a, playerB: b, type });
+        saveState();
+        renderRuleControls();
+        showToast('Kural eklendi. Takımları yeniden kurabilirsiniz.');
+      });
+
+      el.rulesList.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('rule-del')) return;
+        const rid = e.target.getAttribute('data-rule-id');
+        state.rules = state.rules.filter(r => r.id !== rid);
+        saveState();
+        renderRuleControls();
+      });
+
+      // Generator controls
+      el.teamCountSelect.addEventListener('change', () => {
+        state.teamCount = Number(el.teamCountSelect.value);
+        saveState();
+      });
+
+      el.optBalanceRoles.addEventListener('change', () => {
+        state.balanceRoles = el.optBalanceRoles.checked;
+        saveState();
+      });
+
+      el.btnGenerate.addEventListener('click', () => generateBalancedTeams(false));
+      el.btnShuffleAlt.addEventListener('click', () => generateBalancedTeams(true));
+      el.btnCopyWhatsApp.addEventListener('click', copyTeamsForShare);
+      el.btnLoadSample.addEventListener('click', loadSampleRoster);
+      el.btnExportJson.addEventListener('click', exportJsonBackup);
+
+      // Shared Swap Handler (works from both Team Cards and Halı Saha Pitch)
+      function handlePlayerSwapClick(teamIdx, playerId) {
+        if (!swapSelection) {
+          swapSelection = { teamIdx, playerId };
+          renderTeams();
+          return;
+        }
+
+        if (swapSelection.playerId === playerId) {
+          swapSelection = null;
+          renderTeams();
+          return;
+        }
+
+        if (swapSelection.teamIdx === teamIdx) {
+          swapSelection = { teamIdx, playerId };
+          renderTeams();
+          return;
+        }
+
+        // Perform swap between two teams
+        const t1 = state.teams[swapSelection.teamIdx];
+        const t2 = state.teams[teamIdx];
+        const i1 = t1.indexOf(swapSelection.playerId);
+        const i2 = t2.indexOf(playerId);
+
+        if (i1 !== -1 && i2 !== -1) {
+          t1[i1] = playerId;
+          t2[i2] = swapSelection.playerId;
+          // Reset manual positions for swapped players so they snap to their new half
+          delete state.pitchPositions[playerId];
+          delete state.pitchPositions[swapSelection.playerId];
+          swapSelection = null;
+          saveState();
+          renderTeams();
+          showToast('Oyuncular takas edildi, saha ve puanlar güncellendi.');
+        }
+      }
+
+      // Interactive Swap & Editable Team Names
+      el.teamsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.team-player-row');
+        if (!btn) return;
+        handlePlayerSwapClick(Number(btn.getAttribute('data-team-idx')), btn.getAttribute('data-player-id'));
+      });
+
+      el.teamsContainer.addEventListener('input', (e) => {
+        if (!e.target.classList.contains('team-name-input')) return;
+        const idx = Number(e.target.getAttribute('data-team-name-idx'));
+        state.teamNames[idx] = e.target.value;
+        saveState();
+        // Refresh pitch banner without losing input focus
+        const validTeams = state.teams
+          .map(team => team.filter(pid => {
+            const p = getPlayerById(pid);
+            return p && p.active;
+          }))
+          .filter(team => team.length > 0);
+        if (validTeams.length >= 2) {
+          const teamStats = validTeams.map((teamIds, i) => {
+            const members = teamIds.map(id => getPlayerById(id));
+            const sum = members.reduce((s, p) => s + p.score, 0);
+            const avg = members.length ? sum / members.length : 0;
+            return { idx: i, members, sum, avg };
+          });
+          renderPitch(teamStats);
+        }
+      });
+
+      // Halı Saha Pitch Controls (Matchup, Jersey Colors, Reset, Download PNG)
+      el.pitchMatchupSelect.addEventListener('change', () => {
+        const parts = el.pitchMatchupSelect.value.split('-').map(Number);
+        if (parts.length === 2) {
+          pitchMatchup = parts;
+          renderTeams();
+        }
+      });
+
+      function cycleTeamColor(teamIdx) {
+        const cur = state.teamColors[teamIdx] ?? teamIdx;
+        state.teamColors[teamIdx] = (cur + 1) % JERSEY_PALETTE.length;
+        saveState();
+        renderTeams();
+      }
+
+      function changeFormationForTeam(teamIdx, formationKey) {
+        state.teamFormations[teamIdx] = formationKey;
+        // Clear manual drag overrides for this team so players immediately snap to the new formation
+        const teamIds = state.teams[teamIdx] || [];
+        teamIds.forEach(pid => { delete state.pitchPositions[pid]; });
+        saveState();
+        renderTeams();
+      }
+
+      el.formationSelectA.addEventListener('change', () => changeFormationForTeam(pitchMatchup[0], el.formationSelectA.value));
+      el.formationSelectB.addEventListener('change', () => changeFormationForTeam(pitchMatchup[1], el.formationSelectB.value));
+
+      el.btnColorTeamA.addEventListener('click', () => cycleTeamColor(pitchMatchup[0]));
+      el.btnColorTeamB.addEventListener('click', () => cycleTeamColor(pitchMatchup[1]));
+
+      el.btnResetPitch.addEventListener('click', () => {
+        state.pitchPositions = {};
+        saveState();
+        renderTeams();
+        showToast('Saha dizilişi otomatik formasyona sıfırlandı.');
+      });
+
+      el.btnDownloadPitch.addEventListener('click', downloadPitchPng);
+      el.btnCopySocialCaption.addEventListener('click', copySocialCaption);
+      el.btnShareSocial.addEventListener('click', shareSocialPoster);
+
+      el.inputMatchTitle.addEventListener('input', () => {
+        state.matchTitle = el.inputMatchTitle.value;
+        saveState();
+      });
+      el.inputMatchTime.addEventListener('input', () => {
+        state.matchTime = el.inputMatchTime.value;
+        saveState();
+      });
+
+      // Halı Saha Drag-and-Drop & Click-to-Swap (Pointer Events for Mouse + Touch)
+      let dragCtx = null;
+
+      function clientToSvgPoint(clientX, clientY) {
+        const rect = el.pitchSvg.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * 600,
+          y: ((clientY - rect.top) / rect.height) * 840
+        };
+      }
+
+      el.pitchSvg.addEventListener('pointerdown', (e) => {
+        const token = e.target.closest('.pitch-player');
+        if (!token) return;
+        e.preventDefault();
+        const playerId = token.getAttribute('data-player-id');
+        const teamIdx = Number(token.getAttribute('data-team-idx'));
+        const pt = clientToSvgPoint(e.clientX, e.clientY);
+
+        const match = token.getAttribute('transform').match(/translate\(([^,]+),\s*([^)]+)\)/);
+        const origX = match ? parseFloat(match[1]) : pt.x;
+        const origY = match ? parseFloat(match[2]) : pt.y;
+
+        dragCtx = {
+          token,
+          playerId,
+          teamIdx,
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          offsetX: pt.x - origX,
+          offsetY: pt.y - origY,
+          curX: origX,
+          curY: origY,
+          moved: false
+        };
+
+        token.style.cursor = 'grabbing';
+        if (token.parentNode) token.parentNode.appendChild(token); // Bring to front
+        el.pitchSvg.setPointerCapture(e.pointerId);
+      });
+
+      el.pitchSvg.addEventListener('pointermove', (e) => {
+        if (!dragCtx) return;
+        const dist = Math.hypot(e.clientX - dragCtx.startClientX, e.clientY - dragCtx.startClientY);
+        if (dist >= 5) dragCtx.moved = true;
+        if (!dragCtx.moved) return;
+
+        const pt = clientToSvgPoint(e.clientX, e.clientY);
+        const nx = Math.max(54, Math.min(546, Math.round(pt.x - dragCtx.offsetX)));
+        const ny = Math.max(76, Math.min(764, Math.round(pt.y - dragCtx.offsetY)));
+        dragCtx.curX = nx;
+        dragCtx.curY = ny;
+        dragCtx.token.setAttribute('transform', `translate(${nx}, ${ny})`);
+      });
+
+      function finishPitchDrag(e) {
+        if (!dragCtx) return;
+        const ctx = dragCtx;
+        dragCtx = null;
+        ctx.token.style.cursor = 'grab';
+        try { el.pitchSvg.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (ctx.moved) {
+          state.pitchPositions[ctx.playerId] = { x: ctx.curX, y: ctx.curY };
+          saveState();
+        } else {
+          handlePlayerSwapClick(ctx.teamIdx, ctx.playerId);
+        }
+      }
+
+      el.pitchSvg.addEventListener('pointerup', finishPitchDrag);
+      el.pitchSvg.addEventListener('pointercancel', finishPitchDrag);
+
+      // Import Modal
+      el.btnOpenImport.addEventListener('click', openImportModal);
+      el.btnCloseImport.addEventListener('click', closeImportModal);
+      el.importModal.addEventListener('click', (e) => {
+        if (e.target === el.importModal) closeImportModal();
+      });
+      el.btnImportAppend.addEventListener('click', () => applyBulkImport(false));
+      el.btnImportReplace.addEventListener('click', () => applyBulkImport(true));
+
+      el.fileImportInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const content = String(reader.result || '');
+          if (file.name.toLowerCase().endsWith('.json')) {
+            try {
+              const parsed = JSON.parse(content);
+              const list = Array.isArray(parsed) ? parsed : parsed.players;
+              if (Array.isArray(list)) {
+                state.players = list.map(p => ({
+                  id: p.id || uid(),
+                  name: String(p.name || 'Oyuncu'),
+                  score: clampScore(p.score),
+                  role: VALID_ROLES.includes(p.role) ? p.role : 'Genel',
+                  jerseyNumber: parseJersey(p.jerseyNumber),
+                  active: p.active !== false,
+                  photo: typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : null
+                }));
+                if (Array.isArray(parsed.rules)) state.rules = parsed.rules;
+                state.teams = [];
+                saveState();
+                renderAll();
+                closeImportModal();
+                showToast(`${state.players.length} oyuncu JSON dosyasından yüklendi.`);
+                return;
+              }
+            } catch (err) {
+              showToast('JSON dosyası okunamadı.');
+              return;
+            }
+          }
+          el.bulkTextarea.value = content;
+          showToast('Dosya içeriği metin alanına aktarıldı.');
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // ============================================================
+      // MATCH CENTER (RESULT & AUTO-ELO, FEE SPLIT, COIN TOSS, TIMER)
+      // ============================================================
+      function renderMatchCenter(teamStats) {
+        if (!teamStats || teamStats.length < 2) return;
+        const idxA = pitchMatchup[0];
+        const idxB = pitchMatchup[1];
+        const teamA = teamStats[idxA];
+        const teamB = teamStats[idxB];
+        if (!teamA || !teamB) return;
+
+        const nameA = state.teamNames[idxA] || DEFAULT_TEAM_NAMES[idxA];
+        const nameB = state.teamNames[idxB] || DEFAULT_TEAM_NAMES[idxB];
+
+        el.scoreLabelA.textContent = `${nameA} Skoru`;
+        el.scoreLabelB.textContent = `${nameB} Skoru`;
+
+        // Populate MVP dropdown with all active players in this matchup
+        const prevMvp = el.selectMvp.value;
+        const matchPlayers = [...teamA.members, ...teamB.members].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+        el.selectMvp.innerHTML = `<option value="">Seçilmedi</option>` +
+          matchPlayers.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.score})</option>`).join('');
+        if (matchPlayers.some(p => p.id === prevMvp)) el.selectMvp.value = prevMvp;
+
+        // Render Match History
+        el.historyCount.textContent = state.matchHistory.length;
+        if (state.matchHistory.length === 0) {
+          el.matchHistoryList.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-2">Henüz kaydedilmiş maç yok. Maç sonunda skoru girip kaydedebilirsin.</div>`;
+        } else {
+          el.matchHistoryList.innerHTML = state.matchHistory.map(m => {
+            const mvpBadge = m.mvp ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">MVP: ${escapeHtml(m.mvp)}</span>` : '';
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] text-[var(--muted-foreground)] tabular-nums">${escapeHtml(m.date)}</span>
+                  <span class="font-semibold text-[var(--foreground)]">${escapeHtml(m.teamA)} ${m.scoreA} – ${m.scoreB} ${escapeHtml(m.teamB)}</span>
+                  ${mvpBadge}
+                </div>
+                <button type="button" data-hist-id="${m.id}" class="hist-del text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer px-1">✕</button>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Render Pitch Fee Split & Payment Tracker
+        if (document.activeElement !== el.inputTotalFee) {
+          el.inputTotalFee.value = state.totalFee || '';
+        }
+        el.optGkFree.checked = state.gkFree;
+        const fee = computeFeeSummary();
+        el.feePerPersonText.textContent = `${fee.perPerson} ₺`;
+        el.feePayerCount.textContent = fee.payers.length;
+        const paidCount = fee.payers.filter(p => state.paidPlayers[p.id]).length;
+        el.feePaidCount.textContent = paidCount;
+
+        el.feePlayersGrid.innerHTML = fee.activePlayers.map(p => {
+          const isFreeGk = state.gkFree && p.role === 'Kaleci';
+          const isPaid = !!state.paidPlayers[p.id];
+          if (isFreeGk) {
+            return `
+              <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] opacity-65 text-xs">
+                <span class="truncate text-[var(--foreground)]">${escapeHtml(p.name)}</span>
+                <span class="text-[11px] text-[var(--muted-foreground)] shrink-0">Kaleci</span>
+              </div>
+            `;
+          }
+          return `
+            <button type="button" data-pay-id="${p.id}"
+              class="fee-pay-btn flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${isPaid ? 'border-[var(--success)] bg-[var(--background)] text-[var(--foreground)]' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+              <span class="truncate font-medium">${escapeHtml(p.name)}</span>
+              <span class="shrink-0 font-semibold ${isPaid ? 'text-[var(--success)]' : ''}">${isPaid ? '✓' : '○'}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Match Center Tabs
+      document.querySelectorAll('.mc-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-mc-tab');
+          document.querySelectorAll('.mc-tab-btn').forEach(b => {
+            const active = b.getAttribute('data-mc-tab') === target;
+            b.className = active
+              ? 'mc-tab-btn px-3 py-2 text-xs font-semibold border-b-2 border-[var(--primary)] text-[var(--foreground)] cursor-pointer transition-colors'
+              : 'mc-tab-btn px-3 py-2 text-xs font-medium border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition-colors';
+          });
+          el.mcPanelResult.classList.toggle('hidden', target !== 'result');
+          el.mcPanelFee.classList.toggle('hidden', target !== 'fee');
+          el.mcPanelTools.classList.toggle('hidden', target !== 'tools');
+        });
+      });
+
+      // Save Match Result & Auto-ELO Update
+      el.btnSaveMatch.addEventListener('click', () => {
+        const idxA = pitchMatchup[0];
+        const idxB = pitchMatchup[1];
+        const teamAIds = (state.teams[idxA] || []).filter(id => { const p = getPlayerById(id); return p && p.active; });
+        const teamBIds = (state.teams[idxB] || []).filter(id => { const p = getPlayerById(id); return p && p.active; });
+        if (teamAIds.length === 0 || teamBIds.length === 0) return;
+
+        const scoreA = Math.max(0, Math.round(Number(el.inputScoreA.value) || 0));
+        const scoreB = Math.max(0, Math.round(Number(el.inputScoreB.value) || 0));
+        const mvpId = el.selectMvp.value;
+        const mvpPlayer = mvpId ? getPlayerById(mvpId) : null;
+        const nameA = state.teamNames[idxA] || DEFAULT_TEAM_NAMES[idxA];
+        const nameB = state.teamNames[idxB] || DEFAULT_TEAM_NAMES[idxB];
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
+
+        state.matchHistory.unshift({
+          id: uid(),
+          date: dateStr,
+          teamA: nameA,
+          teamB: nameB,
+          scoreA,
+          scoreB,
+          mvp: mvpPlayer ? mvpPlayer.name : ''
+        });
+        if (state.matchHistory.length > 30) state.matchHistory.pop();
+
+        // Update player stats & optional Auto-ELO
+        const autoElo = el.optAutoElo.checked;
+        const updateTeam = (ids, outcome) => {
+          ids.forEach(pid => {
+            const p = getPlayerById(pid);
+            if (!p) return;
+            p.matches = (p.matches || 0) + 1;
+            if (outcome === 1) p.wins = (p.wins || 0) + 1;
+            if (autoElo) {
+              if (outcome === 1) p.score = clampScore(p.score + 1);
+              else if (outcome === -1) p.score = clampScore(p.score - 1);
+            }
+          });
+        };
+
+        if (scoreA > scoreB) {
+          updateTeam(teamAIds, 1);
+          updateTeam(teamBIds, -1);
+        } else if (scoreB > scoreA) {
+          updateTeam(teamAIds, -1);
+          updateTeam(teamBIds, 1);
+        } else {
+          updateTeam(teamAIds, 0);
+          updateTeam(teamBIds, 0);
+        }
+
+        if (autoElo && mvpPlayer) {
+          mvpPlayer.score = clampScore(mvpPlayer.score + 1);
+        }
+
+        saveState();
+        renderAll();
+        showToast(autoElo
+          ? `Maç kaydedildi (${scoreA}–${scoreB}) ve oyuncu puanları güncellendi!`
+          : `Maç geçmişe kaydedildi (${scoreA}–${scoreB}).`);
+      });
+
+      el.matchHistoryList.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('hist-del')) return;
+        const hid = e.target.getAttribute('data-hist-id');
+        state.matchHistory = state.matchHistory.filter(m => m.id !== hid);
+        saveState();
+        renderTeams();
+      });
+
+      el.btnClearHistory.addEventListener('click', () => {
+        if (state.matchHistory.length === 0) return;
+        state.matchHistory = [];
+        saveState();
+        renderTeams();
+        showToast('Maç geçmişi temizlendi.');
+      });
+
+      // Pitch Fee Calculator & Payment Tracker
+      el.inputTotalFee.addEventListener('input', () => {
+        state.totalFee = el.inputTotalFee.value;
+        saveState();
+        renderTeams();
+      });
+
+      el.optGkFree.addEventListener('change', () => {
+        state.gkFree = el.optGkFree.checked;
+        saveState();
+        renderTeams();
+      });
+
+      el.feePlayersGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.fee-pay-btn');
+        if (!btn) return;
+        const pid = btn.getAttribute('data-pay-id');
+        state.paidPlayers[pid] = !state.paidPlayers[pid];
+        saveState();
+        renderTeams();
+      });
+
+      el.btnResetPayments.addEventListener('click', () => {
+        state.paidPlayers = {};
+        saveState();
+        renderTeams();
+        showToast('Ödeme işaretleri sıfırlandı.');
+      });
+
+      // Coin Toss (Santra / Saha Kurası)
+      let coinTossing = false;
+      el.btnCoinToss.addEventListener('click', () => {
+        if (coinTossing) return;
+        const nameA = state.teamNames[pitchMatchup[0]] || DEFAULT_TEAM_NAMES[pitchMatchup[0]];
+        const nameB = state.teamNames[pitchMatchup[1]] || DEFAULT_TEAM_NAMES[pitchMatchup[1]];
+        coinTossing = true;
+        let ticks = 0;
+        const interval = setInterval(() => {
+          ticks++;
+          el.coinWinnerText.textContent = ticks % 2 === 0 ? nameA : nameB;
+          el.coinSubText.textContent = 'Kura çekiliyor...';
+          if (ticks >= 10) {
+            clearInterval(interval);
+            coinTossing = false;
+            const winner = Math.random() < 0.5 ? nameA : nameB;
+            el.coinWinnerText.textContent = winner;
+            el.coinSubText.textContent = 'Santra veya saha seçimi hakkını kazandı!';
+          }
+        }, 70);
+      });
+
+      // Match Countdown Timer with Web Audio Whistle Beep
+      let timerSeconds = 60 * 60;
+      let timerInterval = null;
+
+      function formatClock(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function playWhistleBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          [0, 0.35].forEach(offset => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(2400, ctx.currentTime + offset);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + offset);
+            osc.stop(ctx.currentTime + offset + 0.3);
+          });
+        } catch (_) {}
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        el.btnTimerToggle.textContent = 'Başlat';
+      }
+
+      el.timerDurationSelect.addEventListener('change', () => {
+        stopTimer();
+        timerSeconds = Number(el.timerDurationSelect.value) * 60;
+        el.timerDisplay.textContent = formatClock(timerSeconds);
+      });
+
+      el.btnTimerToggle.addEventListener('click', () => {
+        if (timerInterval) {
+          stopTimer();
+          return;
+        }
+        if (timerSeconds <= 0) {
+          timerSeconds = Number(el.timerDurationSelect.value) * 60;
+        }
+        el.btnTimerToggle.textContent = 'Duraklat';
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          el.timerDisplay.textContent = formatClock(Math.max(0, timerSeconds));
+          if (timerSeconds <= 0) {
+            stopTimer();
+            playWhistleBeep();
+            showToast('Maç süresi doldu!');
+          }
+        }, 1000);
+      });
+
+      el.btnTimerReset.addEventListener('click', () => {
+        stopTimer();
+        timerSeconds = Number(el.timerDurationSelect.value) * 60;
+        el.timerDisplay.textContent = formatClock(timerSeconds);
+      });
+
+      // ============================================================
+      // BACKUP CENTER MODAL & ROLLING SNAPSHOTS UI
+      // ============================================================
+      async function renderSnapshotsList() {
+        const list = await loadSnapshots();
+        if (list.length === 0) {
+          el.snapshotsList.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-2">Henüz otomatik geri yükleme noktası yok.</div>`;
+          return;
+        }
+        el.snapshotsList.innerHTML = list.map(s => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+            <div class="min-w-0">
+              <div class="font-medium text-[var(--foreground)] truncate">${escapeHtml(s.reason)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums">${escapeHtml(s.time)} • ${s.playerCount} oyuncu • ${s.matchCount || 0} maç</div>
+            </div>
+            <button type="button" data-snap-id="${s.id}"
+              class="snap-restore px-2.5 py-1 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer shrink-0">
+              Geri Yükle
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function openBackupModal() {
+        el.backupModal.classList.remove('hidden');
+        el.backupModal.classList.add('flex');
+        renderSnapshotsList();
+      }
+
+      function closeBackupModal() {
+        el.backupModal.classList.add('hidden');
+        el.backupModal.classList.remove('flex');
+      }
+
+      el.btnOpenBackup.addEventListener('click', openBackupModal);
+      el.btnCloseBackup.addEventListener('click', closeBackupModal);
+      el.backupModal.addEventListener('click', (e) => {
+        if (e.target === el.backupModal) closeBackupModal();
+      });
+
+      el.btnExportEmbeddedHtml.addEventListener('click', exportEmbeddedHtml);
+
+      el.btnManualSnapshot.addEventListener('click', async () => {
+        await createAutoSnapshot('Manuel Yedek', true);
+        await renderSnapshotsList();
+        showToast('Anlık geri yükleme noktası kaydedildi!');
+      });
+
+      el.snapshotsList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.snap-restore');
+        if (!btn) return;
+        const sid = btn.getAttribute('data-snap-id');
+        const list = await loadSnapshots();
+        const found = list.find(s => s.id === sid);
+        if (!found || !found.data) return;
+        hydrateStateFromObject(found.data);
+        saveState();
+        renderAll();
+        closeBackupModal();
+        showToast(`${found.time} tarihli yedek geri yüklendi!`);
+      });
+
+      el.backupRestoreInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (hydrateStateFromObject(parsed)) {
+              saveState('JSON Yedekten Geri Yüklendi');
+              renderAll();
+              closeBackupModal();
+              showToast(`${state.players.length} oyuncu ve tüm ayarlar yedekten geri yüklendi!`);
+            } else {
+              showToast('Yedek dosyasında oyuncu verisi bulunamadı.');
+            }
+          } catch (_) {
+            showToast('Geçersiz JSON yedek dosyası.');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Mobile Tabs
+      el.mobileTabRoster.addEventListener('click', () => switchMobileTab('roster'));
+      el.mobileTabTeams.addEventListener('click', () => switchMobileTab('teams'));
+
+      // Standalone Light / Dark Theme Toggle
+      const THEME_KEY = 'esit_takim_kurucu_theme';
+      const btnToggleTheme = document.getElementById('btnToggleTheme');
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        if (btnToggleTheme) btnToggleTheme.textContent = isDark ? '☀️ Açık' : '🌙 Koyu';
+      }
+      const savedTheme = localStorage.getItem(THEME_KEY) ||
+        (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      applyTheme(savedTheme);
+      if (btnToggleTheme) {
+        btnToggleTheme.addEventListener('click', () => {
+          const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+          localStorage.setItem(THEME_KEY, next);
+          applyTheme(next);
+        });
+      }
+
+      // Init (Async: IndexedDB -> LocalStorage -> Embedded HTML Backup -> Sample Roster)
+      (async () => {
+        const hasSaved = await loadState();
+        if (!hasSaved || state.players.length === 0) {
+          loadSampleRoster();
+        } else {
+          renderAll();
+          updateAutoSaveBadge();
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
