@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Eşit Takım Kurucu — Halı Saha Kadro & Diziliş Uygulaması</title>
-  <meta name="description" content="Halı saha ve takım sporları için puan bazlı otomatik eşit takım kurucu, etkileşimli halı saha dizilişi, sosyal medya afiş oluşturucu, saha ücreti hesaplayıcı ve otomatik yedekleme." />
-  <meta property="og:title" content="Eşit Takım Kurucu — Halı Saha Kadro & Diziliş" />
-  <meta property="og:description" content="Oyuncuları ekle, puanlarını belirle, en dengeli takımları tek tıkla kur ve halı saha dizilişini Instagram Story veya WhatsApp için paylaş." />
+  <meta name="description" content="Halı saha ve takım sporları için puan bazlı otomatik eşit takım kurucu, etkileşimli halı saha dizilişi, hatıra maç bileti, sosyal medya afiş stüdyosu ve otomatik yedekleme." />
+  <meta property="og:title" content="Eşit Takım Kurucu — Halı Saha Kadro, Diziliş & Hatıra Bilet" />
+  <meta property="og:description" content="Oyuncuları ekle, puanlarını belirle, en dengeli takımları tek tıkla kur, halı saha dizilişini ve kişiye özel hatıra maç biletini Instagram Story veya WhatsApp için paylaş." />
   <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -452,18 +452,25 @@
           <!-- Social Media Share Studio Bar -->
           <div class="px-4 py-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-2">
-              <label for="socialFormatSelect" class="text-xs text-[var(--muted-foreground)] shrink-0">Paylaşım Formatı:</label>
+              <label for="socialFormatSelect" class="text-xs text-[var(--muted-foreground)] shrink-0">Format:</label>
               <select id="socialFormatSelect"
                 class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
                 <option value="story">Instagram Story (9:16)</option>
                 <option value="post">Gönderi / WhatsApp (4:5)</option>
+                <option value="ticket-story">Hatıra Bilet (Story 9:16)</option>
+                <option value="ticket-wide">Hatıra Bilet (Yatay)</option>
+                <option value="result">Maç Sonucu & MVP Kartı</option>
                 <option value="pitch">Sadece Saha (PNG)</option>
               </select>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="btnOpenStudio" type="button"
+                class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+                Sosyal Stüdyo & Bilet
+              </button>
               <button id="btnCopySocialCaption" type="button"
                 class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
-                Açıklama Kopyala
+                Açıklama
               </button>
               <button id="btnDownloadPitch" type="button"
                 class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
@@ -471,7 +478,7 @@
               </button>
               <button id="btnShareSocial" type="button"
                 class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
-                Sosyal Medyada Paylaş
+                Paylaş
               </button>
             </div>
           </div>
@@ -726,6 +733,86 @@
     </div>
   </div>
 
+  <!-- Social Media & Commemorative Ticket Studio Modal -->
+  <div id="studioModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/60">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-base font-semibold text-[var(--foreground)]">Sosyal Medya & Hatıra Bilet Stüdyosu</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Kadro afişi, kişiye özel hatıra maç bileti veya maç sonucu kartını canlı önizle ve paylaş.</p>
+        </div>
+        <button id="btnCloseStudio" type="button" class="text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer px-2 py-1">
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 p-4 overflow-y-auto flex-1">
+        <!-- Controls -->
+        <div class="md:col-span-5 space-y-3.5">
+          <div class="space-y-1.5">
+            <label for="studioFormatSelect" class="block text-xs font-semibold text-[var(--foreground)]">Kart / Format Türü</label>
+            <select id="studioFormatSelect"
+              class="w-full px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="ticket-story">Hatıra Maç Bileti (Story 9:16)</option>
+              <option value="ticket-wide">Hatıra Maç Bileti (Yatay 16:9)</option>
+              <option value="story">Halı Saha Dizilişi (Story 9:16)</option>
+              <option value="post">Halı Saha Dizilişi (Gönderi 4:5)</option>
+              <option value="result">Maç Sonucu & MVP Kartı (4:5)</option>
+              <option value="pitch">Sadece Halı Saha (PNG)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="studioThemeSelect" class="block text-xs font-semibold text-[var(--foreground)]">Afiş Teması</label>
+            <select id="studioThemeSelect"
+              class="w-full px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="night">Gece Stadyum (Koyu Lacivert)</option>
+              <option value="gold">Şampiyonlar Altın (Siyah & Altın)</option>
+              <option value="emerald">Çim & Zümrüt (Koyu Yeşil)</option>
+              <option value="light">Açık Editorial (Beyaz & Modern)</option>
+            </select>
+          </div>
+
+          <div id="studioTicketHolderWrap" class="space-y-1.5">
+            <label for="studioTicketHolder" class="block text-xs font-semibold text-[var(--foreground)]">Bilet Sahibi (Kişiye Özel)</label>
+            <select id="studioTicketHolder"
+              class="w-full px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="">Genel Hatıra Bileti (Tüm Kadro)</option>
+            </select>
+            <p class="text-[11px] text-[var(--muted-foreground)]">Bir oyuncu seçersen bilet o oyuncunun adı, forma numarası ve fotoğrafıyla VIP bilet olarak hazırlanır.</p>
+          </div>
+
+          <div id="studioResultHint" class="hidden p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+            Maç Sonucu kartı, alttaki <strong>Maç Merkezi → Maç Sonucu</strong> alanına yazdığın skorları ve MVP seçimini kullanır.
+          </div>
+
+          <div class="pt-2 space-y-2 border-t border-[var(--border)]">
+            <button id="btnStudioShare" type="button"
+              class="w-full py-2.5 text-xs font-semibold rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+              Sosyal Medyada Paylaş
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnStudioDownload" type="button"
+                class="py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                PNG İndir
+              </button>
+              <button id="btnStudioCaption" type="button"
+                class="py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition-colors cursor-pointer">
+                Açıklama Kopyala
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="md:col-span-7 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col items-center justify-center min-h-[300px]">
+          <img id="studioPreviewImg" src="" alt="Önizleme" class="max-h-[62vh] max-w-full w-auto h-auto rounded-lg shadow-lg object-contain" />
+          <div id="studioPreviewLoading" class="hidden text-xs text-[var(--muted-foreground)]">Önizleme hazırlanıyor...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg transition-opacity">
   </div>
@@ -807,6 +894,19 @@
         btnExportEmbeddedHtml: document.getElementById('btnExportEmbeddedHtml'),
         btnManualSnapshot: document.getElementById('btnManualSnapshot'),
         snapshotsList: document.getElementById('snapshotsList'),
+        btnOpenStudio: document.getElementById('btnOpenStudio'),
+        studioModal: document.getElementById('studioModal'),
+        btnCloseStudio: document.getElementById('btnCloseStudio'),
+        studioFormatSelect: document.getElementById('studioFormatSelect'),
+        studioThemeSelect: document.getElementById('studioThemeSelect'),
+        studioTicketHolderWrap: document.getElementById('studioTicketHolderWrap'),
+        studioTicketHolder: document.getElementById('studioTicketHolder'),
+        studioResultHint: document.getElementById('studioResultHint'),
+        btnStudioShare: document.getElementById('btnStudioShare'),
+        btnStudioDownload: document.getElementById('btnStudioDownload'),
+        btnStudioCaption: document.getElementById('btnStudioCaption'),
+        studioPreviewImg: document.getElementById('studioPreviewImg'),
+        studioPreviewLoading: document.getElementById('studioPreviewLoading'),
         rulePlayerA: document.getElementById('rulePlayerA'),
         rulePlayerB: document.getElementById('rulePlayerB'),
         ruleType: document.getElementById('ruleType'),
@@ -2028,8 +2128,35 @@
       }
 
       // ============================================================
-      // SOCIAL MEDIA POSTER GENERATOR (STORY 9:16, POST 4:5, PITCH)
+      // SOCIAL MEDIA & COMMEMORATIVE TICKET STUDIO ENGINE
       // ============================================================
+      const POSTER_THEMES = {
+        night: {
+          bgTop: '#0b1320', bgMid: '#111c2d', bgBot: '#09111c',
+          cardBg: '#152238', cardBorder: 'rgba(255,255,255,0.14)',
+          text: '#ffffff', muted: '#94a3b8', accent: '#22c55e', accentText: '#052e16',
+          divider: 'rgba(255,255,255,0.18)', barcode: '#e2e8f0'
+        },
+        gold: {
+          bgTop: '#0c0a09', bgMid: '#1c1917', bgBot: '#0a0908',
+          cardBg: '#1e1b18', cardBorder: 'rgba(212,175,55,0.38)',
+          text: '#fefce8', muted: '#d6d3d1', accent: '#eab308', accentText: '#1c1917',
+          divider: 'rgba(234,179,8,0.35)', barcode: '#fde68a'
+        },
+        emerald: {
+          bgTop: '#052018', bgMid: '#0a3327', bgBot: '#041a13',
+          cardBg: '#0d3d2f', cardBorder: 'rgba(110,231,183,0.25)',
+          text: '#ecfdf5', muted: '#a7f3d0', accent: '#34d399', accentText: '#022c22',
+          divider: 'rgba(110,231,183,0.28)', barcode: '#d1fae5'
+        },
+        light: {
+          bgTop: '#e2e8f0', bgMid: '#f1f5f9', bgBot: '#e2e8f0',
+          cardBg: '#ffffff', cardBorder: 'rgba(15,23,42,0.14)',
+          text: '#0f172a', muted: '#475569', accent: '#15803d', accentText: '#ffffff',
+          divider: 'rgba(15,23,42,0.18)', barcode: '#0f172a'
+        }
+      };
+
       function drawRoundedRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -2040,165 +2167,668 @@
         ctx.closePath();
       }
 
-      function renderSocialPosterBlob(format) {
+      function loadImageAsync(src) {
         return new Promise((resolve, reject) => {
-          const svgEl = el.pitchSvg;
-          if (!svgEl || !svgEl.innerHTML.trim()) {
-            reject(new Error('Önce takım kurmalısınız.'));
-            return;
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Görsel yüklenemedi'));
+          img.src = src;
+        });
+      }
+
+      function drawCircleAvatar(ctx, img, cx, cy, r, fill, stroke, text, textColor) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (img) {
+          ctx.clip();
+          ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+        }
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        if (!img && text) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = textColor;
+          ctx.font = `800 ${Math.round(r * 0.72)}px system-ui, -apple-system, sans-serif`;
+          ctx.fillText(text, cx, cy + Math.round(r * 0.26));
+        }
+      }
+
+      function drawBarcode(ctx, x, y, w, h, seedStr, color, vertical = false) {
+        let hash = 2166136261;
+        for (let i = 0; i < seedStr.length; i++) {
+          hash ^= seedStr.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        ctx.fillStyle = color;
+        if (!vertical) {
+          let cx = x;
+          let i = 0;
+          while (cx < x + w - 4) {
+            const bits = Math.abs((hash >> (i % 24)) ^ (i * 37));
+            const barW = (bits % 3 === 0) ? 5 : ((bits % 2 === 0) ? 3 : 2);
+            const gap = (bits % 4 === 0) ? 4 : 2;
+            if (cx + barW <= x + w) ctx.fillRect(cx, y, barW, h);
+            cx += barW + gap;
+            i++;
+          }
+        } else {
+          let cy = y;
+          let i = 0;
+          while (cy < y + h - 4) {
+            const bits = Math.abs((hash >> (i % 24)) ^ (i * 31));
+            const barH = (bits % 3 === 0) ? 5 : ((bits % 2 === 0) ? 3 : 2);
+            const gap = (bits % 4 === 0) ? 4 : 2;
+            if (cy + barH <= y + h) ctx.fillRect(x, cy, w, barH);
+            cy += barH + gap;
+            i++;
+          }
+        }
+      }
+
+      async function renderSocialPosterBlob(format, themeKey = 'night', ticketHolderId = '') {
+        const svgEl = el.pitchSvg;
+        if (!svgEl || !svgEl.innerHTML.trim()) {
+          throw new Error('Önce takım kurmalısınız.');
+        }
+
+        const th = POSTER_THEMES[themeKey] || POSTER_THEMES.night;
+        const title = (state.matchTitle || 'Halı Saha Maçı').trim();
+        const timeStr = (state.matchTime || '').trim();
+        const idxA = pitchMatchup[0];
+        const idxB = pitchMatchup[1];
+        const nameA = state.teamNames[idxA] || DEFAULT_TEAM_NAMES[idxA];
+        const nameB = state.teamNames[idxB] || DEFAULT_TEAM_NAMES[idxB];
+        const colorA = JERSEY_PALETTE[(state.teamColors[idxA] ?? idxA) % JERSEY_PALETTE.length];
+        const colorB = JERSEY_PALETTE[(state.teamColors[idxB] ?? idxB) % JERSEY_PALETTE.length];
+        const membersA = (state.teams[idxA] || []).map(getPlayerById).filter(p => p && p.active);
+        const membersB = (state.teams[idxB] || []).map(getPlayerById).filter(p => p && p.active);
+        const capA = membersA.length ? [...membersA].sort((a, b) => b.score - a.score)[0].id : null;
+        const capB = membersB.length ? [...membersB].sort((a, b) => b.score - a.score)[0].id : null;
+        const formA = computeTeamPitchPositions(membersA, true, state.teamFormations[idxA] || 'auto').label;
+        const formB = computeTeamPitchPositions(membersB, false, state.teamFormations[idxB] || 'auto').label;
+        const serialNo = `HS-${new Date().getFullYear()}-${String((membersA.length * 137 + membersB.length * 53 + title.length * 19) % 900 + 100)}`;
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Helper for background gradient
+        function fillBackdrop(W, H) {
+          const bg = ctx.createLinearGradient(0, 0, 0, H);
+          bg.addColorStop(0, th.bgTop);
+          bg.addColorStop(0.5, th.bgMid);
+          bg.addColorStop(1, th.bgBot);
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        if (format === 'ticket-story' || format === 'ticket-wide') {
+          const holder = ticketHolderId ? getPlayerById(ticketHolderId) : null;
+          let holderImg = null;
+          if (holder && holder.photo) {
+            try { holderImg = await loadImageAsync(holder.photo); } catch (_) {}
+          }
+          const holderInA = holder ? membersA.some(p => p.id === holder.id) : false;
+          const holderTeamName = holder ? (holderInA ? nameA : nameB) : '';
+          const holderColor = holder ? (holderInA ? colorA : colorB) : colorA;
+
+          if (format === 'ticket-story') {
+            const W = 1080, H = 1920;
+            canvas.width = W; canvas.height = H;
+            fillBackdrop(W, H);
+
+            // Ticket Card Container with perforation notches
+            const tx = 72, ty = 110, tw = W - 144, thH = H - 220;
+            const tearY = ty + thH - 350;
+            const notchR = 34;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.45)';
+            ctx.shadowBlur = 40;
+            ctx.shadowOffsetY = 14;
+            drawRoundedRect(ctx, tx, ty, tw, thH, 36);
+            ctx.fillStyle = th.cardBg;
+            ctx.fill();
+            ctx.restore();
+
+            drawRoundedRect(ctx, tx, ty, tw, thH, 36);
+            ctx.strokeStyle = th.cardBorder;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Top Accent Ribbon
+            ctx.save();
+            drawRoundedRect(ctx, tx, ty, tw, 132, 36);
+            ctx.clip();
+            ctx.fillStyle = th.accent;
+            ctx.fillRect(tx, ty, tw, 132);
+            ctx.restore();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.accentText;
+            ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+            ctx.fillText('MAÇ GÜNÜ  •  HATIRA BİLETİ', W / 2, ty + 52);
+            ctx.font = '900 38px system-ui, -apple-system, sans-serif';
+            ctx.fillText(title.slice(0, 32), W / 2, ty + 102);
+
+            // Match Info Pills
+            const metaLine = [timeStr || 'Tarih Belirtilmedi', `${membersA.length}v${membersB.length}`, `Bilet #${serialNo}`].join('   •   ');
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 23px system-ui, -apple-system, sans-serif';
+            ctx.fillText(metaLine, W / 2, ty + 186);
+
+            // Matchup Hero Block
+            const heroY = ty + 286;
+            drawCircleAvatar(ctx, null, tx + 170, heroY, 54, colorA.fill, colorA.stroke, nameA.slice(0, 2).toUpperCase(), colorA.text);
+            drawCircleAvatar(ctx, null, tx + tw - 170, heroY, 54, colorB.fill, colorB.stroke, nameB.slice(0, 2).toUpperCase(), colorB.text);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.text;
+            ctx.font = '800 30px system-ui, -apple-system, sans-serif';
+            ctx.fillText(nameA.slice(0, 14), tx + 170, heroY + 96);
+            ctx.fillText(nameB.slice(0, 14), tx + tw - 170, heroY + 96);
+
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+            ctx.fillText(formA, tx + 170, heroY + 126);
+            ctx.fillText(formB, tx + tw - 170, heroY + 126);
+
+            ctx.fillStyle = th.accent;
+            ctx.font = '900 44px system-ui, -apple-system, sans-serif';
+            ctx.fillText('VS', W / 2, heroY + 14);
+
+            // VIP Personalized Player Strip (if selected)
+            let rosterStartY = heroY + 175;
+            if (holder) {
+              const vipY = heroY + 162;
+              drawRoundedRect(ctx, tx + 48, vipY, tw - 96, 134, 22);
+              ctx.fillStyle = themeKey === 'light' ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.06)';
+              ctx.fill();
+              ctx.strokeStyle = th.accent;
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+
+              drawCircleAvatar(
+                ctx, holderImg, tx + 124, vipY + 67, 44,
+                holderColor.fill, holderColor.stroke,
+                holder.jerseyNumber ? String(holder.jerseyNumber) : getInitials(holder.name),
+                holderColor.text
+              );
+
+              ctx.textAlign = 'left';
+              ctx.fillStyle = th.accent;
+              ctx.font = '800 18px system-ui, -apple-system, sans-serif';
+              ctx.fillText('VIP OYUNCU BİLETİ', tx + 190, vipY + 42);
+              ctx.fillStyle = th.text;
+              ctx.font = '900 34px system-ui, -apple-system, sans-serif';
+              const numPrefix = holder.jerseyNumber ? `#${holder.jerseyNumber} ` : '';
+              ctx.fillText(`${numPrefix}${holder.name}`, tx + 190, vipY + 84);
+              ctx.fillStyle = th.muted;
+              ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+              ctx.fillText(`${holderTeamName}  •  ${holder.role}`, tx + 190, vipY + 114);
+              rosterStartY = vipY + 172;
+            }
+
+            // Divider before Lineups
+            ctx.strokeStyle = th.divider;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(tx + 48, rosterStartY);
+            ctx.lineTo(tx + tw - 48, rosterStartY);
+            ctx.stroke();
+
+            // Two-Column Roster List (No Scores!)
+            const colTop = rosterStartY + 46;
+            const leftX = tx + 64;
+            const rightX = W / 2 + 34;
+            const maxRows = Math.min(11, Math.max(membersA.length, membersB.length));
+            const availH = (tearY - 36) - colTop;
+            const rowStep = Math.min(54, Math.max(36, Math.floor(availH / Math.max(1, maxRows))));
+
+            ctx.textAlign = 'left';
+            membersA.slice(0, 11).forEach((p, idx) => {
+              const y = colTop + idx * rowStep;
+              const num = p.jerseyNumber ? `#${String(p.jerseyNumber).padStart(2, ' ')} ` : '• ';
+              const star = p.id === capA ? ' ★' : '';
+              ctx.fillStyle = p.id === capA ? th.accent : th.text;
+              ctx.font = '700 25px system-ui, -apple-system, sans-serif';
+              ctx.fillText(`${num}${p.name.slice(0, 13)}${star}`, leftX, y);
+            });
+
+            membersB.slice(0, 11).forEach((p, idx) => {
+              const y = colTop + idx * rowStep;
+              const num = p.jerseyNumber ? `#${String(p.jerseyNumber).padStart(2, ' ')} ` : '• ';
+              const star = p.id === capB ? ' ★' : '';
+              ctx.fillStyle = p.id === capB ? th.accent : th.text;
+              ctx.font = '700 25px system-ui, -apple-system, sans-serif';
+              ctx.fillText(`${num}${p.name.slice(0, 13)}${star}`, rightX, y);
+            });
+
+            // Perforated Tear Line & Semicircle Notches
+            ctx.save();
+            ctx.setLineDash([14, 12]);
+            ctx.strokeStyle = th.divider;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(tx + notchR + 10, tearY);
+            ctx.lineTo(tx + tw - notchR - 10, tearY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Left & Right Cutout Notches
+            [tx, tx + tw].forEach(nx => {
+              ctx.beginPath();
+              ctx.arc(nx, tearY, notchR, 0, Math.PI * 2);
+              ctx.fillStyle = th.bgBot;
+              ctx.fill();
+            });
+
+            // Bottom Stub: Details + Barcode
+            const stubY = tearY + 56;
+            const fee = computeFeeSummary();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+            ctx.fillText('KAPI / SAHA', tx + 56, stubY);
+            ctx.fillStyle = th.text;
+            ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+            ctx.fillText(title.slice(0, 22), tx + 56, stubY + 36);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+            ctx.fillText(fee.perPerson > 0 ? 'KİŞİ BAŞI' : 'DENGE', tx + tw - 56, stubY);
+            ctx.fillStyle = th.accent;
+            ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+            ctx.fillText(fee.perPerson > 0 ? `${fee.perPerson} ₺` : `%${lastBalancePct.toFixed(1)}`, tx + tw - 56, stubY + 36);
+
+            drawBarcode(ctx, tx + 56, stubY + 74, tw - 112, 118, `${serialNo}-${title}-${membersA.length}`, th.barcode, false);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 20px monospace';
+            ctx.fillText(`${serialNo}  •  EŞİT TAKIM KURUCU`, W / 2, stubY + 230);
+          } else {
+            // ticket-wide: 1400 x 720 Horizontal Stadium Ticket
+            const W = 1400, H = 720;
+            canvas.width = W; canvas.height = H;
+            fillBackdrop(W, H);
+
+            const tx = 54, ty = 54, tw = W - 108, thH = H - 108;
+            const tearX = tx + tw - 330;
+            const notchR = 28;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.42)';
+            ctx.shadowBlur = 36;
+            ctx.shadowOffsetY = 12;
+            drawRoundedRect(ctx, tx, ty, tw, thH, 32);
+            ctx.fillStyle = th.cardBg;
+            ctx.fill();
+            ctx.restore();
+
+            drawRoundedRect(ctx, tx, ty, tw, thH, 32);
+            ctx.strokeStyle = th.cardBorder;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Left Accent Bar
+            ctx.save();
+            drawRoundedRect(ctx, tx, ty, 24, thH, 12);
+            ctx.fillStyle = th.accent;
+            ctx.fill();
+            ctx.restore();
+
+            // Header Left
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.accent;
+            ctx.font = '800 20px system-ui, -apple-system, sans-serif';
+            ctx.fillText('MAÇ GÜNÜ  •  HATIRA BİLETİ', tx + 54, ty + 58);
+            ctx.fillStyle = th.text;
+            ctx.font = '900 40px system-ui, -apple-system, sans-serif';
+            ctx.fillText(title.slice(0, 30), tx + 54, ty + 108);
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+            ctx.fillText(`${timeStr || 'Halı Saha'}   •   ${membersA.length}v${membersB.length}   •   ${formA} vs ${formB}`, tx + 54, ty + 146);
+
+            // Matchup Row
+            const mY = ty + 230;
+            drawCircleAvatar(ctx, null, tx + 94, mY, 36, colorA.fill, colorA.stroke, nameA.slice(0, 2).toUpperCase(), colorA.text);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.text;
+            ctx.font = '800 30px system-ui, -apple-system, sans-serif';
+            ctx.fillText(nameA.slice(0, 14), tx + 148, mY + 10);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.accent;
+            ctx.font = '900 32px system-ui, -apple-system, sans-serif';
+            ctx.fillText('VS', tx + 490, mY + 10);
+
+            drawCircleAvatar(ctx, null, tx + 580, mY, 36, colorB.fill, colorB.stroke, nameB.slice(0, 2).toUpperCase(), colorB.text);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.text;
+            ctx.font = '800 30px system-ui, -apple-system, sans-serif';
+            ctx.fillText(nameB.slice(0, 14), tx + 634, mY + 10);
+
+            // Two-Column Roster
+            const listTop = ty + 312;
+            const rowH = Math.min(36, Math.floor((thH - 340) / Math.max(1, Math.max(membersA.length, membersB.length))));
+            ctx.textAlign = 'left';
+            membersA.slice(0, 8).forEach((p, idx) => {
+              const num = p.jerseyNumber ? `#${p.jerseyNumber} ` : '• ';
+              ctx.fillStyle = p.id === capA ? th.accent : th.text;
+              ctx.font = '700 21px system-ui, -apple-system, sans-serif';
+              ctx.fillText(`${num}${p.name.slice(0, 15)}${p.id === capA ? ' ★' : ''}`, tx + 58, listTop + idx * rowH);
+            });
+            membersB.slice(0, 8).forEach((p, idx) => {
+              const num = p.jerseyNumber ? `#${p.jerseyNumber} ` : '• ';
+              ctx.fillStyle = p.id === capB ? th.accent : th.text;
+              ctx.font = '700 21px system-ui, -apple-system, sans-serif';
+              ctx.fillText(`${num}${p.name.slice(0, 15)}${p.id === capB ? ' ★' : ''}`, tx + 544, listTop + idx * rowH);
+            });
+
+            // Vertical Tear Line & Top/Bottom Notches
+            ctx.save();
+            ctx.setLineDash([12, 10]);
+            ctx.strokeStyle = th.divider;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(tearX, ty + notchR + 8);
+            ctx.lineTo(tearX, ty + thH - notchR - 8);
+            ctx.stroke();
+            ctx.restore();
+
+            [ty, ty + thH].forEach(ny => {
+              ctx.beginPath();
+              ctx.arc(tearX, ny, notchR, 0, Math.PI * 2);
+              ctx.fillStyle = th.bgTop;
+              ctx.fill();
+            });
+
+            // Right Stub: VIP Holder or Serial + Vertical Barcode
+            const stubCx = tearX + (tx + tw - tearX) / 2;
+            if (holder) {
+              drawCircleAvatar(
+                ctx, holderImg, stubCx, ty + 128, 52,
+                holderColor.fill, holderColor.stroke,
+                holder.jerseyNumber ? String(holder.jerseyNumber) : getInitials(holder.name),
+                holderColor.text
+              );
+              ctx.textAlign = 'center';
+              ctx.fillStyle = th.accent;
+              ctx.font = '800 16px system-ui, -apple-system, sans-serif';
+              ctx.fillText('VIP OYUNCU', stubCx, ty + 214);
+              ctx.fillStyle = th.text;
+              ctx.font = '800 26px system-ui, -apple-system, sans-serif';
+              ctx.fillText((holder.jerseyNumber ? `#${holder.jerseyNumber} ` : '') + holder.name.slice(0, 13), stubCx, ty + 248);
+              ctx.fillStyle = th.muted;
+              ctx.font = '600 18px system-ui, -apple-system, sans-serif';
+              ctx.fillText(holderTeamName.slice(0, 16), stubCx, ty + 278);
+              drawBarcode(ctx, tearX + 44, ty + 318, 240, 170, `${serialNo}-${holder.name}`, th.barcode, false);
+            } else {
+              ctx.textAlign = 'center';
+              ctx.fillStyle = th.accent;
+              ctx.font = '800 18px system-ui, -apple-system, sans-serif';
+              ctx.fillText('GİRİŞ KARTI', stubCx, ty + 84);
+              ctx.fillStyle = th.text;
+              ctx.font = '900 32px monospace';
+              ctx.fillText(serialNo, stubCx, ty + 132);
+              drawBarcode(ctx, tearX + 44, ty + 180, 240, 310, `${serialNo}-${title}`, th.barcode, false);
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 16px monospace';
+            ctx.fillText(serialNo, stubCx, ty + thH - 42);
           }
 
-          const serializer = new XMLSerializer();
-          const svgStr = serializer.serializeToString(svgEl);
-          const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-          const url = URL.createObjectURL(svgBlob);
+          return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('PNG oluşturulamadı')), 'image/png'));
+        }
 
-          const img = new Image();
-          img.onload = () => {
-            try {
-              const canvas = document.createElement('canvas');
-              const ctx = canvas.getContext('2d');
-              const title = (state.matchTitle || 'Halı Saha Maçı').trim();
-              const timeStr = (state.matchTime || '').trim();
-              const idxA = pitchMatchup[0];
-              const idxB = pitchMatchup[1];
-              const nameA = state.teamNames[idxA] || DEFAULT_TEAM_NAMES[idxA];
-              const nameB = state.teamNames[idxB] || DEFAULT_TEAM_NAMES[idxB];
-              const colorA = JERSEY_PALETTE[(state.teamColors[idxA] ?? idxA) % JERSEY_PALETTE.length];
-              const colorB = JERSEY_PALETTE[(state.teamColors[idxB] ?? idxB) % JERSEY_PALETTE.length];
-              const membersA = (state.teams[idxA] || []).map(getPlayerById).filter(p => p && p.active);
-              const membersB = (state.teams[idxB] || []).map(getPlayerById).filter(p => p && p.active);
-              const sumA = membersA.reduce((s, p) => s + p.score, 0);
-              const sumB = membersB.reduce((s, p) => s + p.score, 0);
+        if (format === 'result') {
+          // Full-Time Match Result & MVP Card (1080 x 1350)
+          const W = 1080, H = 1350;
+          canvas.width = W; canvas.height = H;
+          fillBackdrop(W, H);
 
-              if (format === 'pitch') {
-                canvas.width = 1200;
-                canvas.height = 1680;
-                ctx.drawImage(img, 0, 0, 1200, 1680);
-              } else {
-                const isStory = format === 'story';
-                const W = 1080;
-                const H = isStory ? 1920 : 1350;
-                canvas.width = W;
-                canvas.height = H;
+          const scoreA = Math.max(0, Math.round(Number(el.inputScoreA.value) || 0));
+          const scoreB = Math.max(0, Math.round(Number(el.inputScoreB.value) || 0));
+          const mvpId = el.selectMvp.value;
+          const mvpPlayer = mvpId ? getPlayerById(mvpId) : null;
+          let mvpImg = null;
+          if (mvpPlayer && mvpPlayer.photo) {
+            try { mvpImg = await loadImageAsync(mvpPlayer.photo); } catch (_) {}
+          }
 
-                // Clean dark stadium backdrop
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#0b1320');
-                bg.addColorStop(0.5, '#111c2d');
-                bg.addColorStop(1, '#09111c');
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, W, H);
+          // Top Badge
+          ctx.textAlign = 'center';
+          ctx.fillStyle = th.accent;
+          ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+          ctx.fillText('MAÇ SONUCU  •  FULL TIME', W / 2, 104);
 
-                // Header block
-                const headerTop = isStory ? 105 : 44;
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#ffffff';
-                ctx.font = `800 ${isStory ? 48 : 38}px system-ui, -apple-system, sans-serif`;
-                ctx.fillText(title, W / 2, headerTop + 44);
+          ctx.fillStyle = th.text;
+          ctx.font = '900 46px system-ui, -apple-system, sans-serif';
+          ctx.fillText(title.slice(0, 28), W / 2, 164);
 
-                const subParts = [];
-                if (timeStr) subParts.push(timeStr);
-                subParts.push(`${membersA.length}v${membersB.length}`);
-                subParts.push(`%${lastBalancePct.toFixed(1)} Denge`);
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = `600 ${isStory ? 26 : 22}px system-ui, -apple-system, sans-serif`;
-                ctx.fillText(subParts.join('  •  '), W / 2, headerTop + (isStory ? 90 : 80));
+          if (timeStr) {
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 24px system-ui, -apple-system, sans-serif';
+            ctx.fillText(timeStr, W / 2, 208);
+          }
 
-                // Draw Pitch centered
-                const pitchH = isStory ? 1316 : 1020;
-                const pitchW = Math.round(pitchH * (600 / 840));
-                const pitchX = Math.round((W - pitchW) / 2);
-                const pitchY = isStory ? 255 : 152;
+          // Scoreboard Hero Card
+          const sbX = 76, sbY = 264, sbW = W - 152, sbH = 380;
+          drawRoundedRect(ctx, sbX, sbY, sbW, sbH, 32);
+          ctx.fillStyle = th.cardBg;
+          ctx.fill();
+          ctx.strokeStyle = th.cardBorder;
+          ctx.lineWidth = 3;
+          ctx.stroke();
 
-                ctx.save();
-                ctx.shadowColor = 'rgba(0,0,0,0.45)';
-                ctx.shadowBlur = 32;
-                ctx.shadowOffsetY = 12;
-                drawRoundedRect(ctx, pitchX, pitchY, pitchW, pitchH, 24);
-                ctx.fillStyle = '#1d5624';
-                ctx.fill();
-                ctx.restore();
+          // Team A
+          drawCircleAvatar(ctx, null, sbX + 180, sbY + 140, 62, colorA.fill, colorA.stroke, nameA.slice(0, 2).toUpperCase(), colorA.text);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = th.text;
+          ctx.font = '800 32px system-ui, -apple-system, sans-serif';
+          ctx.fillText(nameA.slice(0, 14), sbX + 180, sbY + 258);
+          ctx.fillStyle = th.muted;
+          ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+          ctx.fillText(formA, sbX + 180, sbY + 294);
 
-                ctx.drawImage(img, pitchX, pitchY, pitchW, pitchH);
+          // Big Score
+          ctx.fillStyle = th.text;
+          ctx.font = '900 112px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${scoreA} – ${scoreB}`, W / 2, sbY + 180);
 
-                // Footer Scoreboard Bar
-                const footY = pitchY + pitchH + (isStory ? 44 : 26);
-                const footH = isStory ? 118 : 96;
-                const footW = pitchW;
-                drawRoundedRect(ctx, pitchX, footY, footW, footH, 20);
-                ctx.fillStyle = 'rgba(255,255,255,0.06)';
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
+          const winnerLabel = scoreA > scoreB ? `${nameA} Kazandı` : (scoreB > scoreA ? `${nameB} Kazandı` : 'Berabere');
+          ctx.fillStyle = th.accent;
+          ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+          ctx.fillText(winnerLabel, W / 2, sbY + 254);
 
-                const midY = footY + footH / 2;
+          // Team B
+          drawCircleAvatar(ctx, null, sbX + sbW - 180, sbY + 140, 62, colorB.fill, colorB.stroke, nameB.slice(0, 2).toUpperCase(), colorB.text);
+          ctx.fillStyle = th.text;
+          ctx.font = '800 32px system-ui, -apple-system, sans-serif';
+          ctx.fillText(nameB.slice(0, 14), sbX + sbW - 180, sbY + 258);
+          ctx.fillStyle = th.muted;
+          ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+          ctx.fillText(formB, sbX + sbW - 180, sbY + 294);
 
-                // Left team summary
-                ctx.beginPath();
-                ctx.arc(pitchX + 44, midY, 14, 0, Math.PI * 2);
-                ctx.fillStyle = colorA.fill;
-                ctx.fill();
-                ctx.strokeStyle = colorA.stroke;
-                ctx.lineWidth = 2;
-                ctx.stroke();
+          // MVP Showcase Box
+          const mvpY = sbY + sbH + 46;
+          if (mvpPlayer) {
+            const mvpInA = membersA.some(p => p.id === mvpPlayer.id);
+            const mvpCol = mvpInA ? colorA : colorB;
+            drawRoundedRect(ctx, sbX, mvpY, sbW, 180, 28);
+            ctx.fillStyle = th.cardBg;
+            ctx.fill();
+            ctx.strokeStyle = th.accent;
+            ctx.lineWidth = 3;
+            ctx.stroke();
 
-                ctx.textAlign = 'left';
-                ctx.fillStyle = '#ffffff';
-                ctx.font = `700 ${isStory ? 28 : 24}px system-ui, -apple-system, sans-serif`;
-                ctx.fillText(nameA, pitchX + 72, midY - 6);
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = `600 ${isStory ? 21 : 18}px system-ui, -apple-system, sans-serif`;
-                ctx.fillText(`${membersA.length} oyuncu`, pitchX + 72, midY + 24);
+            drawCircleAvatar(
+              ctx, mvpImg, sbX + 120, mvpY + 90, 56,
+              mvpCol.fill, mvpCol.stroke,
+              mvpPlayer.jerseyNumber ? String(mvpPlayer.jerseyNumber) : getInitials(mvpPlayer.name),
+              mvpCol.text
+            );
 
-                // VS badge center
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#64748b';
-                ctx.font = `800 ${isStory ? 24 : 20}px system-ui, -apple-system, sans-serif`;
-                ctx.fillText('VS', W / 2, midY + 8);
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.accent;
+            ctx.font = '800 22px system-ui, -apple-system, sans-serif';
+            ctx.fillText('★  MAÇIN ADAMI (MVP)', sbX + 210, mvpY + 64);
+            ctx.fillStyle = th.text;
+            ctx.font = '900 42px system-ui, -apple-system, sans-serif';
+            const numPrefix = mvpPlayer.jerseyNumber ? `#${mvpPlayer.jerseyNumber} ` : '';
+            ctx.fillText(`${numPrefix}${mvpPlayer.name}`, sbX + 210, mvpY + 116);
+            ctx.fillStyle = th.muted;
+            ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+            ctx.fillText(`${mvpInA ? nameA : nameB}  •  ${mvpPlayer.role}`, sbX + 210, mvpY + 150);
+          }
 
-                // Right team summary
-                ctx.beginPath();
-                ctx.arc(pitchX + footW - 44, midY, 14, 0, Math.PI * 2);
-                ctx.fillStyle = colorB.fill;
-                ctx.fill();
-                ctx.strokeStyle = colorB.stroke;
-                ctx.lineWidth = 2;
-                ctx.stroke();
+          // Compact Lineups Footer
+          const lineTop = mvpPlayer ? mvpY + 234 : mvpY + 34;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.muted;
+          ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${nameA}: ` + membersA.map(p => p.name).join(', ').slice(0, 56), sbX + 10, lineTop);
+          ctx.fillText(`${nameB}: ` + membersB.map(p => p.name).join(', ').slice(0, 56), sbX + 10, lineTop + 42);
 
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#ffffff';
-                ctx.font = `700 ${isStory ? 28 : 24}px system-ui, -apple-system, sans-serif`;
-                ctx.fillText(nameB, pitchX + footW - 72, midY - 6);
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = `600 ${isStory ? 21 : 18}px system-ui, -apple-system, sans-serif`;
-                ctx.fillText(`${membersB.length} oyuncu`, pitchX + footW - 72, midY + 24);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = th.muted;
+          ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+          ctx.fillText('Eşit Takım Kurucu ile oluşturuldu', W / 2, H - 54);
 
-                if (isStory) {
-                  ctx.textAlign = 'center';
-                  ctx.fillStyle = 'rgba(148,163,184,0.55)';
-                  ctx.font = '600 20px system-ui, -apple-system, sans-serif';
-                  ctx.fillText('Eşit Takım Kurucu ile oluşturuldu', W / 2, H - 72);
-                }
-              }
+          return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('PNG oluşturulamadı')), 'image/png'));
+        }
 
-              URL.revokeObjectURL(url);
-              canvas.toBlob((blob) => {
-                if (blob) resolve(blob);
-                else reject(new Error('PNG oluşturulamadı.'));
-              }, 'image/png');
-            } catch (err) {
-              URL.revokeObjectURL(url);
-              reject(err);
+        // Standard Pitch-Based Formats ('pitch', 'story', 'post')
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svgEl);
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        try {
+          const img = await loadImageAsync(url);
+          if (format === 'pitch') {
+            canvas.width = 1200;
+            canvas.height = 1680;
+            ctx.drawImage(img, 0, 0, 1200, 1680);
+          } else {
+            const isStory = format === 'story';
+            const W = 1080;
+            const H = isStory ? 1920 : 1350;
+            canvas.width = W;
+            canvas.height = H;
+
+            fillBackdrop(W, H);
+
+            // Header block
+            const headerTop = isStory ? 105 : 44;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.text;
+            ctx.font = `800 ${isStory ? 48 : 38}px system-ui, -apple-system, sans-serif`;
+            ctx.fillText(title, W / 2, headerTop + 44);
+
+            const subParts = [];
+            if (timeStr) subParts.push(timeStr);
+            subParts.push(`${membersA.length}v${membersB.length}`);
+            subParts.push(`%${lastBalancePct.toFixed(1)} Denge`);
+            ctx.fillStyle = th.muted;
+            ctx.font = `600 ${isStory ? 26 : 22}px system-ui, -apple-system, sans-serif`;
+            ctx.fillText(subParts.join('  •  '), W / 2, headerTop + (isStory ? 90 : 80));
+
+            // Draw Pitch centered
+            const pitchH = isStory ? 1316 : 1020;
+            const pitchW = Math.round(pitchH * (600 / 840));
+            const pitchX = Math.round((W - pitchW) / 2);
+            const pitchY = isStory ? 255 : 152;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.45)';
+            ctx.shadowBlur = 32;
+            ctx.shadowOffsetY = 12;
+            drawRoundedRect(ctx, pitchX, pitchY, pitchW, pitchH, 24);
+            ctx.fillStyle = '#1d5624';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.drawImage(img, pitchX, pitchY, pitchW, pitchH);
+
+            // Footer Scoreboard Bar
+            const footY = pitchY + pitchH + (isStory ? 44 : 26);
+            const footH = isStory ? 118 : 96;
+            const footW = pitchW;
+            drawRoundedRect(ctx, pitchX, footY, footW, footH, 20);
+            ctx.fillStyle = th.cardBg;
+            ctx.fill();
+            ctx.strokeStyle = th.cardBorder;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const midY = footY + footH / 2;
+
+            // Left team summary
+            ctx.beginPath();
+            ctx.arc(pitchX + 44, midY, 14, 0, Math.PI * 2);
+            ctx.fillStyle = colorA.fill;
+            ctx.fill();
+            ctx.strokeStyle = colorA.stroke;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = th.text;
+            ctx.font = `700 ${isStory ? 28 : 24}px system-ui, -apple-system, sans-serif`;
+            ctx.fillText(nameA, pitchX + 72, midY - 6);
+            ctx.fillStyle = th.muted;
+            ctx.font = `600 ${isStory ? 21 : 18}px system-ui, -apple-system, sans-serif`;
+            ctx.fillText(`${membersA.length} oyuncu`, pitchX + 72, midY + 24);
+
+            // VS badge center
+            ctx.textAlign = 'center';
+            ctx.fillStyle = th.accent;
+            ctx.font = `800 ${isStory ? 24 : 20}px system-ui, -apple-system, sans-serif`;
+            ctx.fillText('VS', W / 2, midY + 8);
+
+            // Right team summary
+            ctx.beginPath();
+            ctx.arc(pitchX + footW - 44, midY, 14, 0, Math.PI * 2);
+            ctx.fillStyle = colorB.fill;
+            ctx.fill();
+            ctx.strokeStyle = colorB.stroke;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = th.text;
+            ctx.font = `700 ${isStory ? 28 : 24}px system-ui, -apple-system, sans-serif`;
+            ctx.fillText(nameB, pitchX + footW - 72, midY - 6);
+            ctx.fillStyle = th.muted;
+            ctx.font = `600 ${isStory ? 21 : 18}px system-ui, -apple-system, sans-serif`;
+            ctx.fillText(`${membersB.length} oyuncu`, pitchX + footW - 72, midY + 24);
+
+            if (isStory) {
+              ctx.textAlign = 'center';
+              ctx.fillStyle = th.muted;
+              ctx.font = '600 20px system-ui, -apple-system, sans-serif';
+              ctx.fillText('Eşit Takım Kurucu ile oluşturuldu', W / 2, H - 72);
             }
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(url);
-            reject(new Error('Görsel işlenirken hata oluştu.'));
-          };
-          img.src = url;
-        });
+          }
+
+          return await new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('PNG oluşturulamadı')), 'image/png'));
+        } finally {
+          URL.revokeObjectURL(url);
+        }
       }
 
       function buildSocialCaption() {
@@ -2210,20 +2840,24 @@
         state.teams.forEach((teamIds, i) => {
           const members = teamIds.map(getPlayerById).filter(p => p && p.active);
           if (members.length === 0) return;
-          const sum = members.reduce((s, p) => s + p.score, 0);
-          const avg = (sum / members.length).toFixed(1);
           const capId = [...members].sort((a, b) => b.score - a.score)[0].id;
           const name = state.teamNames[i] || DEFAULT_TEAM_NAMES[i];
-          lines.push(`🏟️ ${name} (${sum} puan • Ort. ${avg})`);
+          lines.push(`🏟️ ${name} (${members.length} oyuncu)`);
           members.forEach(p => {
+            const num = p.jerseyNumber ? `#${p.jerseyNumber} ` : '';
             const star = p.id === capId ? ' ★' : '';
             const roleTxt = p.role && p.role !== 'Genel' ? ` (${p.role})` : '';
-            lines.push(`• ${p.name}${star}${roleTxt}`);
+            lines.push(`• ${num}${p.name}${star}${roleTxt}`);
           });
           lines.push('');
         });
 
-        lines.push('#halısaha #maçkadrosu #takımkurucu');
+        const fee = computeFeeSummary();
+        if (fee.perPerson > 0) {
+          lines.push(`🎫 Saha Ücreti: Kişi başı ${fee.perPerson} ₺`);
+        }
+
+        lines.push('#halısaha #maçgünü #hatırabileti #maçkadrosu');
         return lines.join('\n').trim();
       }
 
@@ -2238,16 +2872,27 @@
         }
       }
 
-      async function downloadPitchPng() {
-        const format = el.socialFormatSelect.value;
+      function getDownloadNameForFormat(format) {
+        const map = {
+          story: 'hali-saha-story.png',
+          post: 'hali-saha-gonderi.png',
+          'ticket-story': 'hali-saha-hatira-bilet-story.png',
+          'ticket-wide': 'hali-saha-hatira-bilet.png',
+          result: 'hali-saha-mac-sonucu.png',
+          pitch: 'hali-saha-kadro.png'
+        };
+        return map[format] || 'hali-saha-kadro.png';
+      }
+
+      async function downloadPitchPng(overrideFormat = null, overrideTheme = null, overrideHolder = '') {
+        const format = overrideFormat || el.socialFormatSelect.value;
+        const theme = overrideTheme || (el.studioThemeSelect ? el.studioThemeSelect.value : 'night');
         try {
-          const blob = await renderSocialPosterBlob(format);
+          const blob = await renderSocialPosterBlob(format, theme, overrideHolder);
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = format === 'story'
-            ? 'hali-saha-story.png'
-            : (format === 'post' ? 'hali-saha-gonderi.png' : 'hali-saha-kadro.png');
+          a.download = getDownloadNameForFormat(format);
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -2258,11 +2903,12 @@
         }
       }
 
-      async function shareSocialPoster() {
-        const format = el.socialFormatSelect.value;
+      async function shareSocialPoster(overrideFormat = null, overrideTheme = null, overrideHolder = '') {
+        const format = overrideFormat || el.socialFormatSelect.value;
+        const theme = overrideTheme || (el.studioThemeSelect ? el.studioThemeSelect.value : 'night');
         try {
-          const blob = await renderSocialPosterBlob(format);
-          const fileName = format === 'story' ? 'hali-saha-story.png' : 'hali-saha-kadro.png';
+          const blob = await renderSocialPosterBlob(format, theme, overrideHolder);
+          const fileName = getDownloadNameForFormat(format);
           const file = new File([blob], fileName, { type: 'image/png' });
           const caption = buildSocialCaption();
 
@@ -2274,7 +2920,6 @@
             });
             showToast('Paylaşım penceresi açıldı!');
           } else {
-            // Desktop fallback: download PNG + copy caption
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2291,6 +2936,58 @@
             showToast('Paylaşım başlatılamadı, PNG İndir butonunu kullanabilirsin.');
           }
         }
+      }
+
+      // Live Studio Modal Controller
+      let studioPreviewUrl = null;
+
+      async function refreshStudioPreview() {
+        const fmt = el.studioFormatSelect.value;
+        const theme = el.studioThemeSelect.value;
+        const holderId = el.studioTicketHolder.value;
+
+        const isTicket = fmt === 'ticket-story' || fmt === 'ticket-wide';
+        el.studioTicketHolderWrap.classList.toggle('hidden', !isTicket);
+        el.studioResultHint.classList.toggle('hidden', fmt !== 'result');
+
+        el.studioPreviewLoading.classList.remove('hidden');
+        try {
+          const blob = await renderSocialPosterBlob(fmt, theme, isTicket ? holderId : '');
+          if (studioPreviewUrl) URL.revokeObjectURL(studioPreviewUrl);
+          studioPreviewUrl = URL.createObjectURL(blob);
+          el.studioPreviewImg.src = studioPreviewUrl;
+        } catch (err) {
+          showToast(err.message || 'Önizleme oluşturulamadı.');
+        } finally {
+          el.studioPreviewLoading.classList.add('hidden');
+        }
+      }
+
+      function openStudioModal() {
+        const idxA = pitchMatchup[0];
+        const idxB = pitchMatchup[1];
+        const matchPlayers = [
+          ...(state.teams[idxA] || []),
+          ...(state.teams[idxB] || [])
+        ].map(getPlayerById).filter(p => p && p.active).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+
+        const prevHolder = el.studioTicketHolder.value;
+        el.studioTicketHolder.innerHTML = `<option value="">Genel Hatıra Bileti (Tüm Kadro)</option>` +
+          matchPlayers.map(p => {
+            const num = p.jerseyNumber ? `#${p.jerseyNumber} ` : '';
+            return `<option value="${p.id}">${escapeHtml(num + p.name)}</option>`;
+          }).join('');
+        if (matchPlayers.some(p => p.id === prevHolder)) el.studioTicketHolder.value = prevHolder;
+
+        el.studioFormatSelect.value = el.socialFormatSelect.value;
+        el.studioModal.classList.remove('hidden');
+        el.studioModal.classList.add('flex');
+        refreshStudioPreview();
+      }
+
+      function closeStudioModal() {
+        el.studioModal.classList.add('hidden');
+        el.studioModal.classList.remove('flex');
       }
 
       function renderAll() {
@@ -2808,9 +3505,29 @@
         showToast('Saha dizilişi otomatik formasyona sıfırlandı.');
       });
 
-      el.btnDownloadPitch.addEventListener('click', downloadPitchPng);
+      el.btnDownloadPitch.addEventListener('click', () => downloadPitchPng());
       el.btnCopySocialCaption.addEventListener('click', copySocialCaption);
-      el.btnShareSocial.addEventListener('click', shareSocialPoster);
+      el.btnShareSocial.addEventListener('click', () => shareSocialPoster());
+
+      // Social Studio & Commemorative Ticket Modal Events
+      el.btnOpenStudio.addEventListener('click', openStudioModal);
+      el.btnCloseStudio.addEventListener('click', closeStudioModal);
+      el.studioModal.addEventListener('click', (e) => {
+        if (e.target === el.studioModal) closeStudioModal();
+      });
+      el.studioFormatSelect.addEventListener('change', () => {
+        el.socialFormatSelect.value = el.studioFormatSelect.value;
+        refreshStudioPreview();
+      });
+      el.studioThemeSelect.addEventListener('change', refreshStudioPreview);
+      el.studioTicketHolder.addEventListener('change', refreshStudioPreview);
+      el.btnStudioCaption.addEventListener('click', copySocialCaption);
+      el.btnStudioDownload.addEventListener('click', () =>
+        downloadPitchPng(el.studioFormatSelect.value, el.studioThemeSelect.value, el.studioTicketHolder.value)
+      );
+      el.btnStudioShare.addEventListener('click', () =>
+        shareSocialPoster(el.studioFormatSelect.value, el.studioThemeSelect.value, el.studioTicketHolder.value)
+      );
 
       el.inputMatchTitle.addEventListener('input', () => {
         state.matchTitle = el.inputMatchTitle.value;

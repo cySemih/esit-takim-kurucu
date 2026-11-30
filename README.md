@@ -22,12 +22,13 @@ Halı saha ve takım sporları için **tek dosya (HTML)** halinde çalışan, ku
 - **Puansız Temiz Saha Görünümü:** Sahadaki karakterlerde ve paylaşılan afişlerde puanlar gizlenir; yalnızca fotoğraf, forma numarası, isim ve kaptan (`★`) göstergesi yer alır.
 - **Canlı Takas & Forma Renkleri:** Sahadaki veya listedeki iki oyuncuya tıklayarak anında takas yapabilir, takım forma renklerini (7 renk paleti) değiştirebilirsin.
 
-### 📱 Sosyal Medya Paylaşım Stüdyosu
-- **3 Farklı PNG Formatı:**
-  - `Instagram Story (9:16 — 1080×1920)`
-  - `Gönderi / WhatsApp (4:5 — 1080×1350)`
-  - `Sadece Saha (PNG)`
-- **Maç Başlığı & Saat:** Saha adı ve maç saatini ekleyerek profesyonel maç afişi oluştur.
+### 📱 Sosyal Medya & Hatıra Bilet Stüdyosu
+- **Canlı Önizleme Stüdyosu:** Paylaşmadan önce görseli canlı önizle, tema değiştir ve tek tıkla indir/paylaş.
+- **🎫 Hatıra Maç Bileti (Dikey Story 9:16 & Yatay 16:9):** Delikli bilet kenarları, barkod, bilet seri numarası, dizilişler ve tam kadro listesiyle stadyum tarzı hatıra maç bileti.
+- **Kişiye Özel VIP Bilet:** Herhangi bir oyuncuyu seçerek o oyuncunun fotoğrafı, forma numarası ve adıyla kişiye özel VIP hatıra bileti oluştur.
+- **🏆 Maç Sonucu & MVP Kartı (4:5):** Maç bittikten sonra skoru, kazananı ve MVP'yi (fotoğrafıyla birlikte) yayın kalitesinde paylaşım kartına dönüştür.
+- **4 Afiş Teması:** `Gece Stadyum`, `Şampiyonlar Altın`, `Çim & Zümrüt` ve `Açık Editorial`.
+- **Halı Saha Diziliş Afişleri:** `Instagram Story (9:16)`, `Gönderi / WhatsApp (4:5)` ve `Sadece Saha (PNG)`.
 - **Tek Tıkla Paylaşım:** Mobil tarayıcılarda `Web Share API` ile doğrudan Instagram Story / WhatsApp paylaşımı, masaüstünde PNG indirme + hazır sosyal medya açıklaması kopyalama.
 
 ### 🧰 Maç Merkezi
